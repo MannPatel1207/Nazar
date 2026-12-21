@@ -1,0 +1,25 @@
+DESCRIPTION >
+    Per release/bundle: events, affected users, fatal users. Crash-free rate needs session counts,
+    which arrive with the session item type in P5; until then the dashboard shows users affected.
+
+NODE release_health_node
+SQL >
+    %
+    SELECT
+        release,
+        bundle,
+        min(ts) AS first_seen,
+        max(ts) AS last_seen,
+        sum(count) AS events,
+        uniqExact(user_id) AS users_affected,
+        uniqExactIf(user_id, level = 'fatal') AS users_crashed,
+        uniqExact(fingerprint) AS issues
+    FROM events_v1
+    WHERE org_id = {{ String(org_id, required=True) }}
+      {% if defined(project_id) %} AND project_id = {{ String(project_id) }} {% end %}
+      AND ts >= {{ DateTime64(from_ts, '2000-01-01 00:00:00.000') }}
+    GROUP BY release, bundle
+    ORDER BY last_seen DESC
+    LIMIT 50
+
+TYPE ENDPOINT

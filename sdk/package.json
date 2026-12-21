@@ -1,0 +1,19 @@
+{
+  "name": "@nazar/sdk-workspace",
+  "private": true,
+  "type": "module",
+  "description": "Dev tooling for the Nazar client SDKs (core, browser, react-native, node). Not published.",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test \"core/test/*.test.ts\" \"browser/test/*.test.ts\" \"react-native/test/*.test.ts\" \"node/test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

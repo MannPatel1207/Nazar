@@ -1,0 +1,23 @@
+DESCRIPTION >
+    Share of an issue's events by release, platform, OS, device model or screen.
+
+NODE issue_breakdown_node
+SQL >
+    %
+    SELECT
+        {% if dimension == 'release' %} if(bundle != '', concat(release, ' (', bundle, ')'), release)
+        {% elif dimension == 'platform' %} toString(platform)
+        {% elif dimension == 'screen' %} toString(screen)
+        {% elif dimension == 'os' %} JSONExtractString(payload, 'device', 'os')
+        {% else %} JSONExtractString(payload, 'device', 'model') {% end %} AS value,
+        sum(count) AS events
+    FROM events_v1
+    WHERE org_id = {{ String(org_id, required=True) }}
+      {% if defined(project_id) %} AND project_id = {{ String(project_id) }} {% end %}
+      AND fingerprint = {{ String(fingerprint, required=True) }}
+      AND ts >= {{ DateTime64(from_ts, '2000-01-01 00:00:00.000') }}
+    GROUP BY value
+    ORDER BY events DESC
+    LIMIT 10
+
+TYPE ENDPOINT

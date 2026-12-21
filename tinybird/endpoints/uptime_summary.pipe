@@ -1,0 +1,14 @@
+DESCRIPTION >
+    Daily uptime per monitor.
+
+NODE uptime_summary_node
+SQL >
+    %
+    SELECT monitor_id, toDate(ts) AS day, countIf(ok = 1) AS ok_checks, count() AS checks, avg(ms) AS avg_ms
+    FROM uptime_checks_v1
+    WHERE org_id = {{ String(org_id, required=True) }}
+      AND ts >= {{ DateTime64(from_ts, '2000-01-01 00:00:00.000') }}
+    GROUP BY monitor_id, day
+    ORDER BY monitor_id, day
+
+TYPE ENDPOINT

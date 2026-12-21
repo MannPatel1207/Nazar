@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nazar overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07120e}
+a{color:#19d38a}a:hover{color:#5ee6ad}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%}
+.t th{font-size:12px;font-weight:500;color:#86a095;text-align:left;padding:10px 12px;border-bottom:1px solid #1c3329}
+.t td{font-size:14px;padding:12px;border-bottom:1px solid #16291f;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #0b1813; display: flex; flex-wrap: wrap; font-family: Inter, system-ui, sans-serif; color: #e8f3ee">
+  <div style="flex: 0 0 232px"><dc-import name="Sidebar" active="overview" hint-size="232px,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; background: #07120e; padding: 28px clamp(16px, 3vw, 36px) 40px; display: flex; flex-direction: column; gap: 22px">
+    <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 32px; line-height: 1.1">Good morning, Aditi. 2 things need you.</h1>
+        <span style="color: #9db3a8; font-size: 14px">All projects · production · last 24 hours · sample data</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+        <label style="display: flex; align-items: center; gap: 8px; background: #0e1d17; border: 1px solid #1c3329; border-radius: 10px; padding: 0 12px; min-height: 44px; width: 300px; max-width: 100%">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9db3a8" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Search or ask</span>
+          <input type="text" placeholder="Search issues or ask Nazar…" style="flex: 1; background: transparent; border: 0; color: #e8f3ee; font: inherit; font-size: 14px; outline: none; min-width: 0">
+          <span style="font-size: 12px; color: #9db3a8; border: 1px solid #1c3329; border-radius: 6px; padding: 1px 6px">⌘K</span>
+        </label>
+        <div role="group" aria-label="Time range" style="display: flex; background: #0e1d17; border: 1px solid #1c3329; border-radius: 10px; padding: 3px">
+          <sc-for list="{{ ranges }}" as="r" hint-placeholder-count="4">
+            <button type="button" onClick="{{ r.pick }}" style="{{ r.style }}">{{ r.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px">
+      <div style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: #9db3a8">Crash-free users</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 600">99.21%</span>
+        <span style="font-size: 13px; color: #19d38a">▲ 0.14 pts vs yesterday</span>
+      </div>
+      <div style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: #9db3a8">Errors</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 600">18,402</span>
+        <span style="font-size: 13px; color: #19d38a">▼ 8% vs yesterday</span>
+      </div>
+      <div style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: #9db3a8">Users affected</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 600">1,286</span>
+        <span style="font-size: 13px; color: #ff8a9b">▲ 212 since bundle 0193</span>
+      </div>
+      <div style="background: #2a1219; border: 1px solid #5c2433; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; color: #ffb3c0">Revenue at risk today</span>
+        <span style="font-family: 'Space Grotesk', sans-serif; font-size: 32px; font-weight: 600; color: #ffd6e0">₹1.8 L</span>
+        <span style="font-size: 13px; color: #ffb3c0">74% from one checkout crash</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 14px">
+      <section style="flex: 2 1 560px; background: #0e1d17; border: 1px solid #1c3329; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: baseline">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Errors per hour</h2>
+          <div style="display: flex; gap: 14px; font-size: 12px; color: #9db3a8">
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #19d38a"></span>Handled</span>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #ff6b81"></span>Crashes</span>
+          </div>
+        </div>
+        <div style="position: relative; height: 200px; display: flex; align-items: flex-end; gap: 5px; border-bottom: 1px solid #1c3329; padding-top: 18px">
+          <sc-for list="{{ bars }}" as="b" hint-placeholder-count="24">
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%">
+              <div style="{{ b.crash }}"></div>
+              <div style="{{ b.ok }}"></div>
+            </div>
+          </sc-for>
+          <div style="position: absolute; left: 58%; top: 0; bottom: 0; border-left: 2px dashed #ffd6e0"></div>
+          <span style="position: absolute; left: calc(58% + 6px); top: 0; font-size: 12px; color: #ffd6e0; background: #0e1d17; padding: 0 4px">v1.4.2 · OTA bundle 0193 shipped 13:40</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #86a095"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>Now</span></div>
+      </section>
+
+      <section style="flex: 1 1 300px; background: #0e1d17; border: 1px solid #1c3329; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Release Guardian</h2>
+          <span style="font-size: 12px; font-weight: 600; color: #04140d; background: #f2b84b; border-radius: 999px; padding: 3px 10px">Watching</span>
+        </div>
+        <p style="margin: 0; font-size: 14px; color: #c9dbd2; line-height: 1.5">Bundle <b style="color: #e8f3ee">01a7</b> is at 10% rollout on Android. Crash-free is <b style="color: #f2b84b">99.02%</b> against <b style="color: #e8f3ee">99.41%</b> for the previous bundle.</p>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; font-size: 12px; color: #9db3a8"><span>Sessions needed for a decision</span><span>1,460 / 2,000</span></div>
+          <div style="height: 8px; background: #1c3329; border-radius: 8px"><div style="width: 73%; height: 8px; background: #f2b84b; border-radius: 8px"></div></div>
+        </div>
+        <p style="margin: 0; font-size: 13px; color: #9db3a8">If the gap stays above 0.3 pts, Guardian will pause the rollout and alert #mobile-oncall.</p>
+        <div style="display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap">
+          <a href="Releases.dc.html" style="flex: 1; text-align: center; text-decoration: none; background: #19d38a; color: #04140d; font-weight: 600; font-size: 14px; border-radius: 10px; padding: 11px 12px">Open release</a>
+          <button type="button" style="flex: 1; background: transparent; color: #e8f3ee; border: 1px solid #2c4a3d; border-radius: 10px; font: inherit; font-size: 14px; padding: 10px 12px; cursor: pointer; min-height: 44px">Pause now</button>
+        </div>
+      </section>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 14px">
+      <section style="flex: 2 1 560px; background: #0e1d17; border: 1px solid #1c3329; border-radius: 14px; padding: 18px 6px 6px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Top issues by revenue at risk</h2>
+          <a href="Issues.dc.html" style="font-size: 13px; text-decoration: none">All issues →</a>
+        </div>
+        <div style="overflow-x: auto">
+          <table class="t" style="min-width: 560px">
+            <thead><tr><th scope="col" style="width: 52%">Issue</th><th scope="col" style="width: 14%; text-align: right">Events</th><th scope="col" style="width: 14%; text-align: right">Users</th><th scope="col" style="width: 20%; text-align: right">₹ at risk / day</th></tr></thead>
+            <tbody>
+              <tr><td><a href="IssueDetail.dc.html" style="text-decoration: none; color: #e8f3ee; display: flex; flex-direction: column; gap: 3px"><span style="display: flex; gap: 8px; align-items: center"><span style="font-size: 11px; font-weight: 700; color: #04140d; background: #ff6b81; border-radius: 4px; padding: 1px 6px">FATAL</span><span style="font-weight: 600">TypeError: Cannot read property 'items' of undefined</span></span><span style="font-size: 12px; color: #9db3a8">CheckoutScreen.tsx in onPlaceOrder · Customer app · new in 0193</span></a></td><td style="text-align: right">4,812</td><td style="text-align: right">932</td><td style="text-align: right; color: #ffd6e0; font-weight: 600">₹1.33 L</td></tr>
+              <tr><td><div style="display: flex; flex-direction: column; gap: 3px"><span style="display: flex; gap: 8px; align-items: center"><span style="font-size: 11px; font-weight: 700; color: #04140d; background: #f2b84b; border-radius: 4px; padding: 1px 6px">ERROR</span><span style="font-weight: 600">POST /api/orders/:id/pay → 502</span></span><span style="font-size: 12px; color: #9db3a8">payment-gateway timeout · API · regression</span></div></td><td style="text-align: right">2,104</td><td style="text-align: right">611</td><td style="text-align: right; color: #ffd6e0; font-weight: 600">₹38 k</td></tr>
+              <tr><td><div style="display: flex; flex-direction: column; gap: 3px"><span style="display: flex; gap: 8px; align-items: center"><span style="font-size: 11px; font-weight: 700; color: #04140d; background: #ff6b81; border-radius: 4px; padding: 1px 6px">ANR</span><span style="font-weight: 600">App not responding in SlotPickerSheet</span></span><span style="font-size: 12px; color: #9db3a8">main thread blocked 6.2 s · Partner app · Android 14</span></div></td><td style="text-align: right">388</td><td style="text-align: right">142</td><td style="text-align: right; color: #ffd6e0; font-weight: 600">₹9 k</td></tr>
+              <tr><td><div style="display: flex; flex-direction: column; gap: 3px"><span style="display: flex; gap: 8px; align-items: center"><span style="font-size: 11px; font-weight: 700; color: #04140d; background: #6cb6ff; border-radius: 4px; padding: 1px 6px">WARN</span><span style="font-weight: 600">Image upload retried 3× on 2G</span></span><span style="font-size: 12px; color: #9db3a8">uploadProof · Partner app · low-bandwidth</span></div></td><td style="text-align: right">1,970</td><td style="text-align: right">408</td><td style="text-align: right; color: #9db3a8">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section style="flex: 1 1 300px; background: linear-gradient(#0f2a1f, #0e1d17); border: 1px solid #22513d; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; gap: 8px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#19d38a" stroke-width="1.8" aria-hidden="true"><path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 19l-5-3.1L7 19l1.4-6.2L4 9l5.8-.7z"></path></svg>
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Nazar noticed</h2>
+        </div>
+        <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #c9dbd2">The checkout crash started with bundle 0193 and only hits carts restored from offline mode. Commit <b style="color: #e8f3ee">a41f9c2</b> made <code style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #e8f3ee">cart.items</code> optional. <a href="AskNazar.dc.html" style="text-decoration: none">[1]</a> <a href="AskNazar.dc.html" style="text-decoration: none">[2]</a> <a href="AskNazar.dc.html" style="text-decoration: none">[3]</a></p>
+        <span style="font-size: 12px; color: #9db3a8">Sources: 4,812 events · GitHub via MCP · release 1.4.2</span>
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: auto">
+          <a href="AskNazar.dc.html" style="text-decoration: none; color: #e8f3ee; font-size: 13px; border: 1px solid #2c4a3d; border-radius: 10px; padding: 10px 12px">Which users were hit, and are they still stuck?</a>
+          <a href="AskNazar.dc.html" style="text-decoration: none; color: #e8f3ee; font-size: 13px; border: 1px solid #2c4a3d; border-radius: 10px; padding: 10px 12px">Draft a Jira ticket with the fix</a>
+        </div>
+      </section>
+    </div>
+
+    <section style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Uptime, last 30 days</h2><span style="font-size: 12px; color: #9db3a8">checked every minute from 5 regions</span></div>
+      <sc-for list="{{ monitors }}" as="m" hint-placeholder-count="3">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+          <span style="flex: 0 0 180px; font-size: 14px">{{ m.name }}</span>
+          <div style="flex: 1 1 300px; display: flex; gap: 2px; height: 22px">
+            <sc-for list="{{ m.days }}" as="d" hint-placeholder-count="30"><div style="{{ d.s }}"></div></sc-for>
+          </div>
+          <span style="flex: 0 0 70px; text-align: right; font-size: 14px; font-weight: 600">{{ m.pct }}</span>
+        </div>
+      </sc-for>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { range: '24h' }; }
+  renderVals() {
+    const ok = [30,26,22,18,15,14,17,24,36,48,55,58,61,60,52,64,70,72,66,60,58,62,55,50];
+    const cr = [2,2,1,1,1,1,1,2,3,4,4,5,5,6,22,30,34,36,32,28,26,27,24,22];
+    const max = 110;
+    const bars = ok.map((v, i) => ({
+      ok: 'height: ' + (v / max * 100) + '%; background: #19d38a; border-radius: 0 0 3px 3px; opacity: .85',
+      crash: 'height: ' + (cr[i] / max * 100) + '%; background: #ff6b81; border-radius: 3px 3px 0 0'
+    }));
+    const day = (bad) => Array.from({ length: 30 }, (_, i) => ({ s: 'flex: 1; border-radius: 3px; background: ' + (bad.includes(i) ? '#f2b84b' : '#19d38a') }));
+    const ranges = ['1h', '24h', '7d', '30d'].map((r) => ({ label: r, pick: () => this.setState({ range: r }),
+      style: 'border: 0; border-radius: 8px; font: inherit; font-size: 13px; padding: 0 12px; min-height: 38px; min-width: 44px; cursor: pointer; ' + (this.state.range === r ? 'background: #19d38a; color: #04140d; font-weight: 600' : 'background: transparent; color: #c9dbd2') }));
+    return {
+      bars, ranges,
+      monitors: [
+        { name: 'api.kiranaexpress.in', pct: '99.98%', days: day([]) },
+        { name: 'Checkout web', pct: '99.91%', days: day([12]) },
+        { name: 'Payments webhook', pct: '99.72%', days: day([4, 21, 22]) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nazar releases and Guardian</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07120e}
+a{color:#19d38a}a:hover{color:#5ee6ad}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%}
+.t th{font-size:12px;font-weight:500;color:#86a095;text-align:left;padding:10px 12px;border-bottom:1px solid #1c3329}
+.t td{font-size:14px;padding:12px;border-bottom:1px solid #16291f;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #0b1813; display: flex; flex-wrap: wrap; font-family: Inter, system-ui, sans-serif; color: #e8f3ee">
+  <div style="flex: 0 0 232px"><dc-import name="Sidebar" active="releases" hint-size="232px,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; background: #07120e; padding: 28px clamp(16px, 3vw, 36px) 40px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: flex-end">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 32px; line-height: 1.1">Releases</h1>
+        <span style="color: #9db3a8; font-size: 14px">Customer app · store versions and OTA bundles · sample data</span>
+      </div>
+      <div role="group" aria-label="Platform" style="display: flex; background: #0e1d17; border: 1px solid #1c3329; border-radius: 10px; padding: 3px">
+        <button type="button" style="border: 0; border-radius: 8px; font: inherit; font-size: 13px; padding: 0 14px; min-height: 38px; background: #19d38a; color: #04140d; font-weight: 600">Android</button>
+        <button type="button" style="border: 0; border-radius: 8px; font: inherit; font-size: 13px; padding: 0 14px; min-height: 38px; background: transparent; color: #c9dbd2">iOS</button>
+        <button type="button" style="border: 0; border-radius: 8px; font: inherit; font-size: 13px; padding: 0 14px; min-height: 38px; background: transparent; color: #c9dbd2">Web</button>
+      </div>
+    </div>
+
+    <section style="border: 2px solid {{ gColor }}; background: #0e1d17; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+            <h2 style="margin: 0; font-size: 20px; font-weight: 600">Release Guardian · bundle 01a7</h2>
+            <span style="font-size: 12px; font-weight: 700; color: #04140d; background: {{ gColor }}; border-radius: 999px; padding: 3px 10px">{{ gLabel }}</span>
+          </div>
+          <span style="font-size: 14px; color: #c9dbd2">v1.4.3 · OTA via hot-updater · started 09:20 · {{ gRollout }}</span>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <button type="button" onClick="{{ simulate }}" style="background: transparent; color: #e8f3ee; border: 1px solid #2c4a3d; border-radius: 10px; font: inherit; font-size: 14px; padding: 0 14px; min-height: 44px; cursor: pointer">{{ simLabel }}</button>
+          <button type="button" style="background: #19d38a; color: #04140d; border: 0; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; padding: 0 14px; min-height: 44px; cursor: pointer">Edit policy</button>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <div style="flex: 2 1 480px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; font-size: 12px; color: #9db3a8; flex-wrap: wrap; gap: 8px">
+            <span>Crash-free sessions, last 3 hours</span>
+            <span style="display: flex; gap: 14px"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 3px; background: #9db3a8"></span>Previous bundle 0193</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 3px; background: {{ gColor }}"></span>New bundle 01a7</span></span>
+          </div>
+          <svg viewBox="0 0 600 200" role="img" aria-label="{{ chartLabel }}" style="width: 100%; height: auto; display: block">
+            <line x1="40" y1="20" x2="600" y2="20" stroke="#16291f"></line><line x1="40" y1="80" x2="600" y2="80" stroke="#16291f"></line><line x1="40" y1="140" x2="600" y2="140" stroke="#16291f"></line>
+            <text x="0" y="24" fill="#86a095" font-size="11" font-family="Inter">99.6%</text><text x="0" y="84" fill="#86a095" font-size="11" font-family="Inter">99.2%</text><text x="0" y="144" fill="#86a095" font-size="11" font-family="Inter">98.8%</text>
+            <line x1="40" y1="110" x2="600" y2="110" stroke="#ffd6e0" stroke-dasharray="5 4"></line>
+            <text x="44" y="126" fill="#ffd6e0" font-size="11" font-family="Inter">Rollback line: 0.3 pts below previous</text>
+            <polyline points="40,50 120,46 200,52 280,48 360,50 440,47 520,49 600,48" fill="none" stroke="#9db3a8" stroke-width="2.5"></polyline>
+            <polyline points="{{ newLine }}" fill="none" stroke="{{ gColor }}" stroke-width="3"></polyline>
+          </svg>
+        </div>
+        <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 10px">
+          <div style="background: #0a1611; border: 1px solid #16291f; border-radius: 12px; padding: 12px 14px"><div style="font-size: 12px; color: #9db3a8">New bundle crash-free</div><div style="font-size: 26px; font-weight: 600; font-family: 'Space Grotesk', sans-serif; color: {{ gColor }}">{{ gRate }}</div><div style="font-size: 12px; color: #9db3a8">previous: 99.41%</div></div>
+          <div style="background: #0a1611; border: 1px solid #16291f; border-radius: 12px; padding: 12px 14px"><div style="font-size: 12px; color: #9db3a8">Confidence the new bundle is worse</div><div style="font-size: 26px; font-weight: 600; font-family: 'Space Grotesk', sans-serif">{{ gConf }}</div><div style="font-size: 12px; color: #9db3a8">acts at 95% with ≥ 2,000 sessions</div></div>
+          <div style="font-size: 13px; color: #c9dbd2; line-height: 1.5">{{ gNote }}</div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px; border-top: 1px solid #1c3329; padding-top: 12px">
+        <span style="font-size: 12px; color: #9db3a8">Guardian log</span>
+        <sc-for list="{{ log }}" as="l" hint-placeholder-count="3">
+          <div style="display: flex; gap: 12px; font-size: 13px"><span style="flex: 0 0 52px; font-family: 'JetBrains Mono', monospace; color: #86a095">{{ l.t }}</span><span style="color: #c9dbd2">{{ l.m }}</span></div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 14px; overflow-x: auto">
+      <div style="padding: 14px 16px 4px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">All releases</h2></div>
+      <table class="t" style="min-width: 820px">
+        <thead><tr><th scope="col" style="width: 26%">Release</th><th scope="col" style="width: 14%">Type</th><th scope="col" style="width: 16%">Adoption</th><th scope="col" style="width: 14%; text-align: right">Crash-free users</th><th scope="col" style="width: 12%; text-align: right">New issues</th><th scope="col" style="width: 18%">Guardian</th></tr></thead>
+        <tbody>
+          <tr><td><span style="font-weight: 600">1.4.3 · bundle 01a7</span><br><span style="font-size: 12px; color: #9db3a8">today 09:20</span></td><td>OTA</td><td><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; height: 6px; background: #1c3329; border-radius: 6px"><div style="width: 10%; height: 6px; background: #19d38a; border-radius: 6px"></div></div><span style="font-size: 12px">10%</span></div></td><td style="text-align: right">99.02%</td><td style="text-align: right">2</td><td><span style="font-size: 12px; color: #f2b84b">Watching</span></td></tr>
+          <tr><td><span style="font-weight: 600">1.4.2 · bundle 0193</span><br><span style="font-size: 12px; color: #9db3a8">yesterday 13:40</span></td><td>OTA</td><td><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; height: 6px; background: #1c3329; border-radius: 6px"><div style="width: 86%; height: 6px; background: #19d38a; border-radius: 6px"></div></div><span style="font-size: 12px">86%</span></div></td><td style="text-align: right; color: #ff8a9b">98.61%</td><td style="text-align: right; color: #ff8a9b">5</td><td><span style="font-size: 12px; color: #9db3a8">Policy was off</span></td></tr>
+          <tr><td><span style="font-weight: 600">1.4.2 · bundle 0188</span><br><span style="font-size: 12px; color: #9db3a8">8 Dec</span></td><td>OTA</td><td><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; height: 6px; background: #1c3329; border-radius: 6px"><div style="width: 3%; height: 6px; background: #19d38a; border-radius: 6px"></div></div><span style="font-size: 12px">3%</span></div></td><td style="text-align: right">99.43%</td><td style="text-align: right">0</td><td><span style="font-size: 12px; color: #19d38a">Healthy</span></td></tr>
+          <tr><td><span style="font-weight: 600">1.4.2 (57)</span><br><span style="font-size: 12px; color: #9db3a8">2 Dec</span></td><td>Play Store</td><td><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; height: 6px; background: #1c3329; border-radius: 6px"><div style="width: 96%; height: 6px; background: #6cb6ff; border-radius: 6px"></div></div><span style="font-size: 12px">96%</span></div></td><td style="text-align: right">99.38%</td><td style="text-align: right">1</td><td><span style="font-size: 12px; color: #9db3a8">Store build</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tripped: false }; }
+  renderVals() {
+    const t = this.state.tripped;
+    return {
+      gColor: t ? '#ff6b81' : '#f2b84b',
+      gLabel: t ? 'Rolled back' : 'Watching',
+      gRollout: t ? 'rollout paused at 10%, users moved back to 0193' : '10% rollout, 1,460 of 2,000 sessions needed',
+      gRate: t ? '98.71%' : '99.02%',
+      gConf: t ? '97%' : '81%',
+      gNote: t ? 'Guardian paused the rollout through the hot-updater API at 10:04, posted to #mobile-oncall and opened an incident. 0 new users get 01a7.' : 'If the gap stays above 0.3 pts once 2,000 sessions are in, Guardian pauses the rollout and alerts #mobile-oncall. You can override at any time.',
+      newLine: t ? '40,60 120,70 200,84 280,98 360,112 440,124 520,130 600,132' : '40,60 120,66 200,72 280,76 360,80 440,82 520,84 600,85',
+      chartLabel: t ? 'New bundle fell below the rollback line and was rolled back' : 'New bundle is slightly below the previous bundle but above the rollback line',
+      simLabel: t ? 'Reset demo' : 'Simulate breach',
+      simulate: () => this.setState({ tripped: !t }),
+      log: t ? [
+        { t: '10:04', m: 'Rolled back: crash-free 98.71% vs 99.41% at 97% confidence (2,040 sessions). hot-updater rollout paused.' },
+        { t: '10:04', m: 'Alert sent to #mobile-oncall and WhatsApp on-call group. Incident INC-88 opened.' },
+        { t: '09:20', m: 'Watching started: policy “Customer app, Android” (min 2,000 sessions, max 0.3 pts drop).' }
+      ] : [
+        { t: '09:58', m: 'Gap 0.39 pts, confidence 81%, waiting for more sessions.' },
+        { t: '09:40', m: 'Gap 0.21 pts, within policy.' },
+        { t: '09:20', m: 'Watching started: policy “Customer app, Android” (min 2,000 sessions, max 0.3 pts drop).' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

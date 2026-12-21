@@ -1,0 +1,30 @@
+DESCRIPTION >
+    One row per event from the ingest Worker (services/ingest-worker EventRow).
+    Appended through the Events API with an append-only token. Rows expire per project retention.
+
+SCHEMA >
+    `org_id` String `json:$.org_id`,
+    `project_id` String `json:$.project_id`,
+    `event_id` String `json:$.event_id`,
+    `fingerprint` String `json:$.fingerprint`,
+    `fp_method` LowCardinality(String) `json:$.fp_method`,
+    `type` LowCardinality(String) `json:$.type`,
+    `level` LowCardinality(String) `json:$.level`,
+    `ts` DateTime64(3) `json:$.ts`,
+    `received_at` DateTime64(3) `json:$.received_at`,
+    `platform` LowCardinality(String) `json:$.platform`,
+    `environment` LowCardinality(String) `json:$.environment`,
+    `release` LowCardinality(String) `json:$.release`,
+    `bundle` String `json:$.bundle`,
+    `exception_type` LowCardinality(String) `json:$.exception_type`,
+    `message` String `json:$.message`,
+    `user_id` String `json:$.user_id`,
+    `screen` LowCardinality(String) `json:$.screen`,
+    `count` UInt32 `json:$.count`,
+    `retention_days` UInt16 `json:$.retention_days`,
+    `payload` String `json:$.payload`
+
+ENGINE "MergeTree"
+ENGINE_PARTITION_KEY "toYYYYMM(received_at)"
+ENGINE_SORTING_KEY "org_id, project_id, fingerprint, ts"
+ENGINE_TTL "toDateTime(received_at) + toIntervalDay(retention_days)"

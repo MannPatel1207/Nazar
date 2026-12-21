@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nazar issue detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07120e}
+a{color:#19d38a}a:hover{color:#5ee6ad}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #0b1813; display: flex; flex-wrap: wrap; font-family: Inter, system-ui, sans-serif; color: #e8f3ee">
+  <div style="flex: 0 0 232px"><dc-import name="Sidebar" active="issues" hint-size="232px,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; background: #07120e; padding: 24px clamp(16px, 3vw, 36px) 40px; display: flex; flex-direction: column; gap: 18px">
+    <a href="Issues.dc.html" style="font-size: 13px; text-decoration: none">← Issues</a>
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start">
+      <div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 520px">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+          <span style="font-size: 12px; font-weight: 700; color: #04140d; background: #ff6b81; border-radius: 4px; padding: 2px 8px">FATAL</span>
+          <span style="font-size: 12px; color: #ffd6e0; border: 1px solid #5c2433; border-radius: 4px; padding: 1px 7px">New in bundle 0193</span>
+          <span style="font-size: 12px; color: #9db3a8">CUST-APP-4Q1 · Customer app · React Native · sample data</span>
+        </div>
+        <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 30px; line-height: 1.15">TypeError: Cannot read property 'items' of undefined</h1>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #c9dbd2">CheckoutScreen.tsx in onPlaceOrder</span>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap">
+        <button type="button" onClick="{{ toggle }}" style="{{ resolveStyle }}">{{ resolveLabel }}</button>
+        <button type="button" style="background: transparent; color: #e8f3ee; border: 1px solid #2c4a3d; border-radius: 10px; font: inherit; font-size: 14px; padding: 0 14px; min-height: 44px; cursor: pointer">Assign</button>
+        <button type="button" style="background: transparent; color: #e8f3ee; border: 1px solid #2c4a3d; border-radius: 10px; font: inherit; font-size: 14px; padding: 0 14px; min-height: 44px; cursor: pointer">Create Jira ticket</button>
+        <button type="button" aria-label="More actions" style="background: transparent; color: #e8f3ee; border: 1px solid #2c4a3d; border-radius: 10px; font: inherit; font-size: 18px; padding: 0 14px; min-height: 44px; cursor: pointer">⋯</button>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px">
+      <div style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 12px; padding: 12px 14px"><div style="font-size: 12px; color: #9db3a8">Events</div><div style="font-size: 22px; font-weight: 600; font-family: 'Space Grotesk', sans-serif">4,812</div></div>
+      <div style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 12px; padding: 12px 14px"><div style="font-size: 12px; color: #9db3a8">Users</div><div style="font-size: 22px; font-weight: 600; font-family: 'Space Grotesk', sans-serif">932</div></div>
+      <div style="background: #2a1219; border: 1px solid #5c2433; border-radius: 12px; padding: 12px 14px"><div style="font-size: 12px; color: #ffb3c0">₹ at risk / day</div><div style="font-size: 22px; font-weight: 600; font-family: 'Space Grotesk', sans-serif; color: #ffd6e0">₹1.33 L</div></div>
+      <div style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 12px; padding: 12px 14px"><div style="font-size: 12px; color: #9db3a8">First seen</div><div style="font-size: 15px; font-weight: 600; margin-top: 4px">6 h ago · v1.4.2 (0193)</div></div>
+      <div style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 12px; padding: 12px 14px"><div style="font-size: 12px; color: #9db3a8">Last seen</div><div style="font-size: 15px; font-weight: 600; margin-top: 4px">2 min ago</div></div>
+    </div>
+
+    <div role="tablist" aria-label="Issue sections" style="display: flex; gap: 4px; border-bottom: 1px solid #1c3329; overflow-x: auto">
+      <button type="button" role="tab" aria-selected="true" style="background: transparent; border: 0; border-bottom: 2px solid #19d38a; color: #e8f3ee; font: inherit; font-size: 14px; font-weight: 600; padding: 10px 12px; min-height: 44px">Details</button>
+      <button type="button" role="tab" style="background: transparent; border: 0; border-bottom: 2px solid transparent; color: #9db3a8; font: inherit; font-size: 14px; font-weight: 600; padding: 10px 12px; min-height: 44px">Events 4,812</button>
+      <button type="button" role="tab" style="background: transparent; border: 0; border-bottom: 2px solid transparent; color: #9db3a8; font: inherit; font-size: 14px; font-weight: 600; padding: 10px 12px; min-height: 44px">Replays 38</button>
+      <button type="button" role="tab" style="background: transparent; border: 0; border-bottom: 2px solid transparent; color: #9db3a8; font: inherit; font-size: 14px; font-weight: 600; padding: 10px 12px; min-height: 44px">Similar 2</button>
+      <button type="button" role="tab" style="background: transparent; border: 0; border-bottom: 2px solid transparent; color: #9db3a8; font: inherit; font-size: 14px; font-weight: 600; padding: 10px 12px; min-height: 44px">Activity</button>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+      <div style="flex: 2 1 560px; display: flex; flex-direction: column; gap: 16px; min-width: 0">
+        <section style="background: linear-gradient(#0f2a1f, #0e1d17); border: 1px solid #22513d; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap">
+            <h2 style="margin: 0; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#19d38a" stroke-width="1.8" aria-hidden="true"><path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 19l-5-3.1L7 19l1.4-6.2L4 9l5.8-.7z"></path></svg>AI root cause</h2>
+            <a href="AskNazar.dc.html" style="font-size: 13px; text-decoration: none">View trace · 6 steps</a>
+          </div>
+          <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #c9dbd2">Carts restored from offline storage have no <code style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #e8f3ee">items</code> field since commit <b style="color: #e8f3ee">a41f9c2</b> (“make cart lazy-load”) <a href="AskNazar.dc.html" style="text-decoration: none">[1]</a>. All 4,812 events have <code style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #e8f3ee">restoredFromCache: true</code> <a href="AskNazar.dc.html" style="text-decoration: none">[2]</a>. Suggested fix: default to an empty list in <code style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #e8f3ee">useCart()</code> <a href="AskNazar.dc.html" style="text-decoration: none">[3]</a>.</p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button type="button" style="background: #19d38a; color: #04140d; border: 0; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; padding: 0 12px; min-height: 38px; cursor: pointer">Open fix pull request</button>
+            <button type="button" style="background: transparent; color: #e8f3ee; border: 1px solid #2c4a3d; border-radius: 8px; font: inherit; font-size: 13px; padding: 0 12px; min-height: 38px; cursor: pointer">Run in Repro Lab</button>
+            <button type="button" aria-label="Helpful" style="background: transparent; color: #9db3a8; border: 1px solid #2c4a3d; border-radius: 8px; font: inherit; font-size: 13px; padding: 0 12px; min-height: 38px; cursor: pointer">Helpful</button>
+          </div>
+        </section>
+
+        <section style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 14px; overflow: hidden">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid #1c3329; flex-wrap: wrap; gap: 8px">
+            <h2 style="margin: 0; font-size: 15px; font-weight: 600">Stack trace</h2>
+            <div style="display: flex; gap: 6px; font-size: 12px">
+              <span style="background: #15301f; color: #19d38a; border-radius: 6px; padding: 4px 8px">Your code</span>
+              <span style="color: #9db3a8; border: 1px solid #1c3329; border-radius: 6px; padding: 3px 8px">Full</span>
+              <span style="color: #9db3a8; border: 1px solid #1c3329; border-radius: 6px; padding: 3px 8px">Raw</span>
+            </div>
+          </div>
+          <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px">
+            <div style="padding: 10px 18px; background: #10241b; border-left: 3px solid #ff6b81; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><span><b>onPlaceOrder</b> <span style="color: #9db3a8">src/screens/checkout/CheckoutScreen.tsx:142:31</span></span><span style="color: #19d38a; font-family: Inter, sans-serif; font-size: 12px">in app</span></div>
+            <div style="padding: 8px 18px 12px 18px; background: #0a1611; color: #9db3a8; line-height: 1.7; overflow-x: auto; white-space: pre">140    const { cart } = useCart();
+141    const address = useAddress();
+<span style="color: #ffd6e0; background: #3a1d27; display: inline-block; min-width: 100%">142    const total = cart.items.reduce((s, i) =&gt; s + i.price, 0);</span>
+143    track('checkout_started', { total });</div>
+            <div style="padding: 10px 18px; border-top: 1px solid #16291f; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap"><span><b>handlePress</b> <span style="color: #9db3a8">src/components/PayButton.tsx:58:9</span></span><span style="color: #19d38a; font-family: Inter, sans-serif; font-size: 12px">in app</span></div>
+            <div style="padding: 10px 18px; border-top: 1px solid #16291f; color: #86a095">▸ 14 library frames (react-native, react-navigation)</div>
+          </div>
+          <div style="padding: 10px 18px; border-top: 1px solid #1c3329; font-size: 12px; color: #9db3a8">Symbolicated with Hermes source map for OTA bundle 0193 · uploaded by CI 6 h ago</div>
+        </section>
+
+        <section style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 14px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px">
+          <h2 style="margin: 0 0 8px; font-size: 15px; font-weight: 600">What happened before the crash</h2>
+          <sc-for list="{{ crumbs }}" as="c" hint-placeholder-count="7">
+            <div style="display: flex; gap: 12px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid #16291f">
+              <span style="flex: 0 0 78px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #86a095">{{ c.t }}</span>
+              <span style="{{ c.tagStyle }}">{{ c.k }}</span>
+              <span style="flex: 1; font-size: 14px; color: #c9dbd2">{{ c.m }}</span>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+
+      <aside style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 16px; min-width: 0">
+        <section style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 600">Where it happens</h2>
+          <sc-for list="{{ tags }}" as="g" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px">
+              <span style="font-size: 12px; color: #9db3a8">{{ g.name }}</span>
+              <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="2">
+                <div style="display: flex; flex-direction: column; gap: 3px">
+                  <div style="display: flex; justify-content: space-between; font-size: 13px"><span>{{ r.label }}</span><span style="color: #9db3a8">{{ r.pct }}</span></div>
+                  <div style="height: 6px; background: #1c3329; border-radius: 6px"><div style="{{ r.bar }}"></div></div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </section>
+
+        <section style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 600">Latest event</h2>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 13px">
+            <div><div style="color: #9db3a8; font-size: 12px">User</div>u_48213 · customer</div>
+            <div><div style="color: #9db3a8; font-size: 12px">City</div>Pune</div>
+            <div><div style="color: #9db3a8; font-size: 12px">Device</div>Redmi Note 12</div>
+            <div><div style="color: #9db3a8; font-size: 12px">OS</div>Android 14</div>
+            <div><div style="color: #9db3a8; font-size: 12px">Network</div>4G, data saver</div>
+            <div><div style="color: #9db3a8; font-size: 12px">Order</div>ord_9f21</div>
+          </div>
+          <a href="#" style="font-size: 13px; text-decoration: none">Open this customer in your admin panel ↗</a>
+          <div style="background: #10241b; border: 1px solid #1c3329; border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; gap: 10px">
+            <div style="width: 36px; height: 36px; border-radius: 8px; background: #19d38a; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="#04140d" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></div>
+            <div style="font-size: 13px"><div style="font-weight: 600">Session replay · 1 m 42 s</div><div style="color: #9db3a8">text and inputs masked on device</div></div>
+          </div>
+        </section>
+
+        <section style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 600">Linked</h2>
+          <div style="font-size: 13px; display: flex; justify-content: space-between"><span>Jira</span><span style="color: #9db3a8">Not linked</span></div>
+          <div style="font-size: 13px; display: flex; justify-content: space-between"><span>Suspect commit</span><span style="font-family: 'JetBrains Mono', monospace">a41f9c2 · R. Iyer</span></div>
+          <div style="font-size: 13px; display: flex; justify-content: space-between"><span>Close the loop</span><span style="color: #19d38a">Notify 932 users on fix</span></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1380}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { resolved: false }; }
+  renderVals() {
+    const kinds = { nav: '#6cb6ff', http: '#f2b84b', tap: '#19d38a', app: '#c9dbd2', error: '#ff6b81' };
+    const crumbs = [
+      ['14:02:11.204', 'app', 'App resumed from background after 3 h'],
+      ['14:02:11.890', 'app', 'Cart restored from offline cache (restoredFromCache: true)'],
+      ['14:02:13.015', 'nav', 'Home → Cart'],
+      ['14:02:18.442', 'tap', 'Tapped “Proceed to checkout”'],
+      ['14:02:18.501', 'nav', 'Cart → Checkout'],
+      ['14:02:19.310', 'http', 'GET /api/address/default 200 · 182 ms'],
+      ['14:02:24.077', 'tap', 'Tapped “Place order”'],
+      ['14:02:24.081', 'error', 'TypeError thrown in onPlaceOrder']
+    ].map(([t, k, m]) => ({ t, k, m, tagStyle: 'flex: 0 0 52px; font-size: 11px; font-weight: 700; text-align: center; border-radius: 4px; padding: 2px 0; color: #04140d; background: ' + kinds[k] }));
+    const bar = (p, c) => 'width: ' + p + '%; height: 6px; border-radius: 6px; background: ' + c;
+    const tags = [
+      { name: 'Release', rows: [{ label: '1.4.2 (bundle 0193)', pct: '100%', bar: bar(100, '#ff6b81') }] },
+      { name: 'OS', rows: [{ label: 'Android', pct: '71%', bar: bar(71, '#19d38a') }, { label: 'iOS', pct: '29%', bar: bar(29, '#6cb6ff') }] },
+      { name: 'Network', rows: [{ label: 'Was offline in last 24 h', pct: '100%', bar: bar(100, '#f2b84b') }] }
+    ];
+    const r = this.state.resolved;
+    return {
+      crumbs, tags,
+      toggle: () => this.setState({ resolved: !r }),
+      resolveLabel: r ? 'Resolved ✓' : 'Resolve',
+      resolveStyle: 'border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; padding: 0 16px; min-height: 44px; cursor: pointer; ' + (r ? 'background: transparent; color: #19d38a; border: 1px solid #19d38a' : 'background: #19d38a; color: #04140d; border: 1px solid #19d38a')
+    };
+  }
+}
+</script>
+</body>
+</html>

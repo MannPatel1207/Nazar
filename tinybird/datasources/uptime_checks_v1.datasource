@@ -1,0 +1,15 @@
+DESCRIPTION >
+    One row per uptime check (services/jobs cron).
+
+SCHEMA >
+    `org_id` String `json:$.org_id`,
+    `monitor_id` String `json:$.monitor_id`,
+    `ts` DateTime64(3) `json:$.ts`,
+    `ok` UInt8 `json:$.ok`,
+    `status` UInt16 `json:$.status`,
+    `ms` UInt32 `json:$.ms`
+
+ENGINE "MergeTree"
+ENGINE_PARTITION_KEY "toYYYYMM(ts)"
+ENGINE_SORTING_KEY "org_id, monitor_id, ts"
+ENGINE_TTL "toDateTime(ts) + toIntervalDay(90)"

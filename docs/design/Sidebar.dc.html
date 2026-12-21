@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nazar sidebar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="Main" style="width: 232px; box-sizing: border-box; min-height: 100%; background: #0b1813; color: #e8f3ee; font-family: Inter, system-ui, sans-serif; padding: 20px 14px; display: flex; flex-direction: column; gap: 18px; border-right: 1px solid #1c3329">
+  <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #e8f3ee; padding: 4px 6px">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#19d38a"></rect><path d="M5 15c3-5 6.5-7 10-7s7 2 10 7c-3 5-6.5 7-10 7s-7-2-10-7z" fill="none" stroke="#04140d" stroke-width="2"></path><circle cx="15" cy="15" r="3.4" fill="#04140d"></circle></svg>
+    <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 20px">Nazar</span>
+  </a>
+  <button type="button" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #102219; border: 1px solid #1c3329; color: #e8f3ee; border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 13px; cursor: pointer; text-align: left; min-height: 44px">
+    <span style="display: flex; flex-direction: column"><span style="font-weight: 600">Kirana Express</span><span style="color: #9db3a8; font-size: 12px">production · India</span></span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9db3a8" stroke-width="2" aria-hidden="true"><path d="M7 10l5-5 5 5M7 14l5 5 5-5"></path></svg>
+  </button>
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <span style="font-size: 12px; color: #86a095; padding: 6px 10px">Monitor</span>
+    <sc-for list="{{ items }}" as="item" hint-placeholder-count="8">
+      <a href="{{ item.href }}" style="{{ item.style }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ item.icon }}"></path></svg>
+        <span style="flex: 1">{{ item.label }}</span>
+        <span style="font-size: 11px; color: #9db3a8">{{ item.badge }}</span>
+      </a>
+    </sc-for>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <span style="font-size: 12px; color: #86a095; padding: 6px 10px">Workspace</span>
+    <sc-for list="{{ items2 }}" as="item" hint-placeholder-count="3">
+      <a href="{{ item.href }}" style="{{ item.style }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ item.icon }}"></path></svg>
+        <span style="flex: 1">{{ item.label }}</span>
+      </a>
+    </sc-for>
+  </div>
+  <div style="margin-top: auto; background: #102219; border: 1px solid #1c3329; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; justify-content: space-between; font-size: 12px"><span style="color: #9db3a8">Growth plan · errors</span><span style="font-weight: 600">61%</span></div>
+    <div style="height: 6px; background: #1c3329; border-radius: 6px"><div style="width: 61%; height: 6px; background: #19d38a; border-radius: 6px"></div></div>
+    <span style="font-size: 12px; color: #9db3a8">182k of 300k · spike shield on</span>
+  </div>
+  <div style="display: flex; align-items: center; gap: 10px; padding: 4px 6px">
+    <div style="width: 32px; height: 32px; border-radius: 50%; background: #ffd6e0; color: #3a1d27; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">AR</div>
+    <div style="display: flex; flex-direction: column; font-size: 13px"><span style="font-weight: 600">Aditi Rao</span><span style="color: #9db3a8; font-size: 12px">Admin</span></div>
+  </div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["overview","issues","releases","ask","connections","onboarding","settings"],"default":"overview"},"$preview":{"width":232,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'overview';
+    const base = 'display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; text-decoration: none; font-size: 14px; min-height: 40px; ';
+    const mk = (list) => list.map((x) => ({ ...x, badge: x.badge || '', style: base + (x.id === active ? 'background: #15301f; color: #19d38a; font-weight: 600' : 'color: #c9dbd2') }));
+    return {
+      items: mk([
+        { id: 'overview', label: 'Overview', href: 'Main.dc.html', icon: 'M3 12l9-8 9 8M5 10v10h14V10' },
+        { id: 'issues', label: 'Issues', href: 'Issues.dc.html', icon: 'M12 3l9 16H3zM12 10v4M12 17h.01', badge: '7 new' },
+        { id: 'releases', label: 'Releases', href: 'Releases.dc.html', icon: 'M4 17l5-5 4 4 7-8M14 8h6v6' },
+        { id: 'ask', label: 'Ask Nazar', href: 'AskNazar.dc.html', icon: 'M12 3l2.2 5.3L20 9l-4.4 3.8L17 19l-5-3.1L7 19l1.4-6.2L4 9l5.8-.7z' },
+        { id: 'perf', label: 'Performance', href: '#', icon: 'M12 13l4-4M4 18a8 8 0 1116 0' },
+        { id: 'replays', label: 'Replays', href: '#', icon: 'M5 4l14 8-14 8z' },
+        { id: 'uptime', label: 'Uptime', href: '#', icon: 'M3 12h4l3-7 4 14 3-7h4' },
+        { id: 'logs', label: 'Logs', href: '#', icon: 'M4 6h16M4 12h16M4 18h10' }
+      ]),
+      items2: mk([
+        { id: 'connections', label: 'MCP connections', href: 'Connections.dc.html', icon: 'M9 7V3M15 7V3M7 7h10v4a5 5 0 01-10 0zM12 16v5' },
+        { id: 'onboarding', label: 'Add a project', href: 'Onboarding.dc.html', icon: 'M12 5v14M5 12h14' },
+        { id: 'settings', label: 'Billing & alerts', href: 'Settings.dc.html', icon: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l2-1-2-4-2 .5-1.5-1.5L16 4h-4l-.5 2L10 7.5 8 7 6 11l2 1-2 1 2 4 2-.5 1.5 1.5.5 2h4l.5-2 1.5-1.5 2 .5 2-4z' }
+      ])
+    };
+  }
+}
+</script>
+</body>
+</html>

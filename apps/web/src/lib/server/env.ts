@@ -1,0 +1,68 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { randomBytes } from 'node:crypto';
+
+// Two modes:
+//   production: DATABASE_URL is set. Neon + Tinybird + R2; ingest runs on Cloudflare.
+//   local:      no DATABASE_URL. PGlite + in-memory events + files under .data/, ingest served here.
+export const isLocalMode = (): boolean => !process.env.DATABASE_URL;
+
+export function repoRoot(): string {
+  return process.env.NAZAR_REPO_ROOT ?? path.resolve(process.cwd(), '../..');
+}
+
+export function dataDir(): string {
+  return process.env.NAZAR_DATA_DIR ?? path.join(process.cwd(), '.data');
+}
+
+export function schemaSql(): string {
+  const p = process.env.NAZAR_SCHEMA_PATH ?? path.join(repoRoot(), 'db', 'schema.sql');
+  return readFileSync(/*turbopackIgnore: true*/ p, 'utf8');
+}
+
+// A random value persisted under .data so local sessions and encrypted rows survive restarts.
+// Never used in production: there the real env var is required.
+function localSecret(name: string, make: () => string): string {
+  const dir = dataDir();
+  mkdirSync(/*turbopackIgnore: true*/ dir, { recursive: true });
+  const file = path.join(/*turbopackIgnore: true*/ dir, name);
+  if (existsSync(/*turbopackIgnore: true*/ file)) return readFileSync(/*turbopackIgnore: true*/ file, 'utf8').trim();
+  const v = make();
+  writeFileSync(/*turbopackIgnore: true*/ file, v, { mode: 0o600 });
+  return v;
+}
+
+export function required(name: string): string {
+  const v = process.env[name];
+  if (!v) throw new Error(`${name} is not set`);
+  return v;
+}
+
+export function encKey(): string {
+  if (process.env.ENC_KEY) return process.env.ENC_KEY;
+  if (!isLocalMode()) throw new Error('ENC_KEY is not set');
+  return localSecret('enc.key', () => randomBytes(32).toString('base64'));
+}
+
+export function authSecret(): string {
+  if (process.env.BETTER_AUTH_SECRET) return process.env.BETTER_AUTH_SECRET;
+  if (!isLocalMode()) throw new Error('BETTER_AUTH_SECRET is not set');
+  return localSecret('auth.secret', () => randomBytes(32).toString('base64url'));
+}
+
+export function appUrl(): string {
+  // Locally, follow the dev server's port (next dev -p sets PORT) so sign-in's origin check matches.
+  return (process.env.APP_URL ?? process.env.BETTER_AUTH_URL ?? `http://localhost:${process.env.PORT || 3000}`).replace(/\/$/, '');
+}
+
+export const env = {
+  get internalSecret() { return process.env.INTERNAL_SECRET ?? ''; },
+  get jobsUrl() { return (process.env.JOBS_URL ?? '').replace(/\/$/, ''); },
+  get ingestUrl() { return (process.env.INGEST_URL ?? '').replace(/\/$/, ''); },
+  get mcpPublicUrl() { return process.env.MCP_PUBLIC_URL ?? ''; },
+  get anthropicApiKey() { return process.env.ANTHROPIC_API_KEY ?? ''; },
+  get aiModel() { return process.env.AI_MODEL || undefined; },
+  get resendApiKey() { return process.env.RESEND_API_KEY ?? ''; },
+  get emailFrom() { return process.env.EMAIL_FROM ?? 'Nazar <no-reply@nazar.dev>'; },
+  get webhookHmacSecret() { return process.env.WEBHOOK_HMAC_SECRET || undefined; }
+};

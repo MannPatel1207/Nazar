@@ -1,0 +1,19 @@
+# MCP server Worker (Cloudflare free plan): read-only tools over Streamable HTTP at /mcp.
+# Secrets: npx wrangler secret put DATABASE_URL | TINYBIRD_ADMIN_TOKEN
+# No KV, queues or Durable Objects: rate limits are in-isolate (see src/limits.ts).
+name = "nazar-mcp"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+PUBLIC_URL = "https://mcp.example.com/mcp"
+TINYBIRD_URL = "https://api.tinybird.co"
+TINYBIRD_WORKSPACE_ID = "REPLACE"
+# Browser Origins allowed to call (exact match, comma-separated). Leave empty: MCP clients are not browsers.
+ALLOWED_ORIGINS = ""
+# OAuth 2.1 authorization server issuer(s): set in the OAuth phase, empty until then.
+AUTHORIZATION_SERVERS = ""
+# DOCS_URL = "https://docs.example.com/mcp"
+
+# routes = [{ pattern = "mcp.example.com", custom_domain = true }]

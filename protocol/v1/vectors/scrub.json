@@ -1,0 +1,23 @@
+{
+  "description": "PII scrubbing cases. Every SDK scrubs on the device and the ingest service scrubs again, both with these rules. All numbers below are made up; the Aadhaar and card numbers only pass their checksums.",
+  "cases": [
+    { "name": "aadhaar with spaces", "in": "aadhaar 2345 6789 0124 rejected", "out": "aadhaar [aadhaar] rejected" },
+    { "name": "aadhaar run together", "in": "id=234567890124", "out": "id=[aadhaar]" },
+    { "name": "12 digits failing the aadhaar checksum stay", "in": "order 234567890123 failed", "out": "order 234567890123 failed" },
+    { "name": "pan", "in": "PAN ABCPE1234F invalid", "out": "PAN [pan] invalid" },
+    { "name": "indian mobile with +91", "in": "call +91 98765 43210 now", "out": "call [phone] now" },
+    { "name": "indian mobile bare", "in": "phone=9876543210", "out": "phone=[phone]" },
+    { "name": "indian mobile with leading 0", "in": "dial 09876543210", "out": "dial [phone]" },
+    { "name": "email", "in": "user aditi.rao+test@example.co.in not found", "out": "user [email] not found" },
+    { "name": "upi id", "in": "collect from aditi@okhdfcbank failed", "out": "collect from [upi] failed" },
+    { "name": "upi id made of a phone number", "in": "vpa 9876543210@ybl", "out": "vpa [upi]" },
+    { "name": "card number passing luhn", "in": "card 4111 1111 1111 1111 declined", "out": "card [card] declined" },
+    { "name": "jwt", "in": "token eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.abcdefghij expired", "out": "token [token] expired" },
+    { "name": "bearer header", "in": "Authorization: Bearer abc123def456ghi789", "out": "Authorization: Bearer [token]" },
+    { "name": "secret in query string", "in": "GET /pay?amount=10&api_key=sk_live_123&x=1", "out": "GET /pay?amount=10&api_key=[redacted]&x=1" },
+    { "name": "otp in text", "in": "OTP 482913 is invalid", "out": "OTP [otp] is invalid" },
+    { "name": "verification code", "in": "verification code: 5521", "out": "verification code: [otp]" },
+    { "name": "ordinary numbers stay", "in": "retry 3 of 5 after 1500 ms, status 502", "out": "retry 3 of 5 after 1500 ms, status 502" },
+    { "name": "version strings stay", "in": "app 1.4.2 build 57 bundle 0193", "out": "app 1.4.2 build 57 bundle 0193" }
+  ]
+}

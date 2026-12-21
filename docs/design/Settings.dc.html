@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nazar billing and alerts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#07120e}
+a{color:#19d38a}a:hover{color:#5ee6ad}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%}
+.t th{font-size:12px;font-weight:500;color:#86a095;text-align:left;padding:10px 12px;border-bottom:1px solid #1c3329}
+.t td{font-size:14px;padding:12px;border-bottom:1px solid #16291f;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #0b1813; display: flex; flex-wrap: wrap; font-family: Inter, system-ui, sans-serif; color: #e8f3ee">
+  <div style="flex: 0 0 232px"><dc-import name="Sidebar" active="settings" hint-size="232px,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; background: #07120e; padding: 28px clamp(16px, 3vw, 36px) 40px; display: flex; flex-direction: column; gap: 20px">
+    <h1 style="margin: 0; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 32px; line-height: 1.1">Settings</h1>
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+      <nav aria-label="Settings sections" style="flex: 0 1 200px; display: flex; flex-direction: column; gap: 2px">
+        <sc-for list="{{ sections }}" as="s" hint-placeholder-count="8">
+          <a href="#" style="{{ s.style }}">{{ s.label }}</a>
+        </sc-for>
+      </nav>
+
+      <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+        <section style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 14px; padding: 18px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 13px; color: #9db3a8">Current plan</span>
+            <span style="font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600">Growth · ₹4,999 / month</span>
+            <span style="font-size: 13px; color: #c9dbd2">Renews 1 Jan 2027 · UPI AutoPay · GST invoice to Kirana Express Pvt Ltd</span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button type="button" style="background: transparent; color: #e8f3ee; border: 1px solid #2c4a3d; border-radius: 10px; font: inherit; font-size: 14px; padding: 0 14px; min-height: 44px; cursor: pointer">Switch to annual, save 15%</button>
+            <button type="button" style="background: #19d38a; color: #04140d; border: 0; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600; padding: 0 14px; min-height: 44px; cursor: pointer">Upgrade to Business</button>
+          </div>
+        </section>
+
+        <section style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Usage this month</h2><span style="font-size: 12px; color: #9db3a8">20 days of 31 · sample data</span></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+            <sc-for list="{{ usage }}" as="u" hint-placeholder-count="4">
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <div style="display: flex; justify-content: space-between; font-size: 14px"><span>{{ u.name }}</span><span style="color: #c9dbd2">{{ u.used }}</span></div>
+                <div style="height: 8px; background: #1c3329; border-radius: 8px"><div style="{{ u.bar }}"></div></div>
+                <span style="font-size: 12px; color: #9db3a8">{{ u.note }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #1c3329; padding-top: 14px">
+            <sc-for list="{{ switches }}" as="w" hint-placeholder-count="2">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+                <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{ w.name }}</span><span style="font-size: 13px; color: #9db3a8">{{ w.desc }}</span></div>
+                <button type="button" role="switch" aria-checked="{{ w.on }}" aria-label="{{ w.name }}" onClick="{{ w.flip }}" style="{{ w.track }}"><span style="{{ w.knob }}"></span></button>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <section style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 14px; overflow-x: auto">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px 4px; gap: 8px; flex-wrap: wrap"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Alert rules</h2><button type="button" style="background: #19d38a; color: #04140d; border: 0; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; padding: 0 12px; min-height: 36px; cursor: pointer">New rule</button></div>
+          <table class="t" style="min-width: 720px">
+            <thead><tr><th scope="col" style="width: 34%">When</th><th scope="col" style="width: 22%">Projects</th><th scope="col" style="width: 30%">Notify</th><th scope="col" style="width: 14%">Fired (7 d)</th></tr></thead>
+            <tbody>
+              <tr><td><span style="font-weight: 600">New fatal issue</span><br><span style="font-size: 12px; color: #9db3a8">production only</span></td><td>All apps</td><td>WhatsApp on-call · #mobile-oncall</td><td>3</td></tr>
+              <tr><td><span style="font-weight: 600">Issue regresses after resolve</span><br><span style="font-size: 12px; color: #9db3a8">any level</span></td><td>All</td><td>Assignee · email</td><td>1</td></tr>
+              <tr><td><span style="font-weight: 600">₹ at risk above ₹50,000 / day</span><br><span style="font-size: 12px; color: #9db3a8">Rupee Impact</span></td><td>Customer app, Web store</td><td>Product lead · WhatsApp</td><td>1</td></tr>
+              <tr><td><span style="font-weight: 600">Release Guardian acts</span><br><span style="font-size: 12px; color: #9db3a8">pause or rollback</span></td><td>Customer app</td><td>#mobile-oncall · PagerDuty</td><td>0</td></tr>
+              <tr><td><span style="font-weight: 600">Uptime check fails twice</span><br><span style="font-size: 12px; color: #9db3a8">from 2+ regions</span></td><td>API, Payments webhook</td><td>WhatsApp on-call · Slack</td><td>2</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section style="background: #0e1d17; border: 1px solid #1c3329; border-radius: 14px; overflow-x: auto">
+          <div style="padding: 14px 16px 4px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Invoices</h2></div>
+          <table class="t" style="min-width: 560px">
+            <thead><tr><th scope="col" style="width: 28%">Month</th><th scope="col" style="width: 24%; text-align: right">Amount incl. GST</th><th scope="col" style="width: 24%">Status</th><th scope="col" style="width: 24%">Invoice</th></tr></thead>
+            <tbody>
+              <tr><td>November 2026</td><td style="text-align: right">₹5,898.82</td><td><span style="font-size: 12px; background: #15301f; color: #19d38a; border-radius: 6px; padding: 2px 8px">Paid via UPI</span></td><td><a href="#" style="text-decoration: none; font-size: 13px">GST invoice</a></td></tr>
+              <tr><td>October 2026</td><td style="text-align: right">₹5,898.82</td><td><span style="font-size: 12px; background: #15301f; color: #19d38a; border-radius: 6px; padding: 2px 8px">Paid via UPI</span></td><td><a href="#" style="text-decoration: none; font-size: 13px">GST invoice</a></td></tr>
+              <tr><td>September 2026</td><td style="text-align: right">₹1,768.82</td><td><span style="font-size: 12px; background: #15301f; color: #19d38a; border-radius: 6px; padding: 2px 8px">Paid · Starter</span></td><td><a href="#" style="text-decoration: none; font-size: 13px">GST invoice</a></td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { shield: true, cap: false }; }
+  renderVals() {
+    const s = this.state;
+    const sections = ['General', 'Members & roles', 'Projects & keys', 'Alerts', 'Billing & usage', 'Integrations', 'Security & SSO', 'Audit log'].map((label) => ({ label,
+      style: 'text-decoration: none; font-size: 14px; padding: 10px 12px; border-radius: 8px; min-height: 40px; display: flex; align-items: center; ' + (label === 'Billing & usage' ? 'background: #15301f; color: #19d38a; font-weight: 600' : 'color: #c9dbd2') }));
+    const bar = (p, c) => 'width: ' + p + '%; height: 8px; border-radius: 8px; background: ' + c;
+    const usage = [
+      { name: 'Errors', used: '182k / 300k', bar: bar(61, '#19d38a'), note: 'On track · 12.4k duplicates not billed (spike shield)' },
+      { name: 'Spans', used: '14.1M / 20M', bar: bar(71, '#19d38a'), note: 'On track' },
+      { name: 'Session replays', used: '4,620 / 5,000', bar: bar(92, '#f2b84b'), note: 'Will run out in about 2 days · ₹200 per extra 1k' },
+      { name: 'Logs', used: '11 GB / 30 GB', bar: bar(37, '#19d38a'), note: 'On track' }
+    ];
+    const sw = (key, name, desc) => {
+      const on = !!s[key];
+      return { name, desc, on: on ? 'true' : 'false', flip: () => this.setState({ [key]: !on }),
+        track: 'flex: 0 0 auto; width: 52px; height: 30px; border-radius: 999px; border: 0; padding: 3px; cursor: pointer; display: flex; justify-content: ' + (on ? 'flex-end' : 'flex-start') + '; background: ' + (on ? '#19d38a' : '#2c4a3d'),
+        knob: 'width: 24px; height: 24px; border-radius: 50%; background: ' + (on ? '#04140d' : '#9db3a8') };
+    };
+    return {
+      sections, usage,
+      switches: [
+        sw('shield', 'Spike shield', 'After 1,000 identical events per issue per hour, extra duplicates are free.'),
+        sw('cap', 'Hard cap', 'Stop accepting new events when the plan runs out instead of billing extra.')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

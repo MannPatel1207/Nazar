@@ -1,0 +1,28 @@
+# Jobs Worker (Cloudflare free plan): issue-job queue consumer, uptime cron, internal endpoints.
+# Secrets: npx wrangler secret put DATABASE_URL | ENC_KEY | INTERNAL_SECRET | TINYBIRD_APPEND_TOKEN | RESEND_API_KEY | WEBHOOK_HMAC_SECRET
+name = "nazar-jobs"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+DASHBOARD_URL = "https://app.example.com"
+TINYBIRD_URL = "https://api.tinybird.co"
+TINYBIRD_WORKSPACE_ID = "REPLACE"
+# TRIAGE_URL = "https://app.example.com/api/internal/triage"
+
+[[kv_namespaces]]
+binding = "KEYS"
+id = "REPLACE_SAME_AS_INGEST"
+
+[[kv_namespaces]]
+binding = "ISSUES"
+id = "REPLACE_SAME_AS_INGEST"
+
+[[queues.consumers]]
+queue = "nazar-issue-jobs"
+max_batch_size = 10
+max_retries = 5
+
+[triggers]
+crons = ["* * * * *"]

@@ -1,0 +1,24 @@
+# Cloudflare Workers config (free plan). Fill the ids after creating the resources in Phase 0:
+#   npx wrangler kv namespace create KEYS
+#   npx wrangler kv namespace create ISSUES
+#   npx wrangler queues create nazar-issue-jobs
+#   npx wrangler secret put TINYBIRD_TOKEN
+name = "nazar-ingest"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+TINYBIRD_URL = "https://api.tinybird.co"
+TINYBIRD_DATASOURCE = "events_v1"
+
+[[kv_namespaces]]
+binding = "KEYS"
+id = "REPLACE_AFTER_CREATE"
+
+[[kv_namespaces]]
+binding = "ISSUES"
+id = "REPLACE_AFTER_CREATE"
+
+[[queues.producers]]
+binding = "ISSUE_JOBS"
+queue = "nazar-issue-jobs"

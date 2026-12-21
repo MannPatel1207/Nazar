@@ -1,0 +1,22 @@
+DESCRIPTION >
+    Per-issue event counts per time bucket for many issues in one call (issue list sparklines).
+
+NODE issue_sparklines_node
+SQL >
+    %
+    SELECT
+        fingerprint,
+        toStartOfInterval(ts, INTERVAL {{ Int32(bucket_minutes, 60) }} MINUTE) AS bucket,
+        sumIf(count, level = 'fatal') AS crashes,
+        sumIf(count, level != 'fatal') AS errors,
+        uniqExact(user_id) AS users
+    FROM events_v1
+    WHERE org_id = {{ String(org_id, required=True) }}
+      AND fingerprint IN {{ Array(fingerprints, 'String', required=True) }}
+      AND ts >= {{ DateTime64(from_ts, '2000-01-01 00:00:00.000') }}
+      AND ts < {{ DateTime64(to_ts, '2100-01-01 00:00:00.000') }}
+    GROUP BY fingerprint, bucket
+    ORDER BY fingerprint, bucket
+    LIMIT 20000
+
+TYPE ENDPOINT

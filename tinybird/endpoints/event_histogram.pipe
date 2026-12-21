@@ -1,0 +1,21 @@
+DESCRIPTION >
+    Events per time bucket, split into crashes (fatal) and other errors. Optional issue filter.
+
+NODE event_histogram_node
+SQL >
+    %
+    SELECT
+        toStartOfInterval(ts, INTERVAL {{ Int32(bucket_minutes, 60) }} MINUTE) AS bucket,
+        sumIf(count, level = 'fatal') AS crashes,
+        sumIf(count, level != 'fatal') AS errors,
+        uniqExact(user_id) AS users
+    FROM events_v1
+    WHERE org_id = {{ String(org_id, required=True) }}
+      {% if defined(project_id) %} AND project_id = {{ String(project_id) }} {% end %}
+      {% if defined(fingerprint) %} AND fingerprint = {{ String(fingerprint) }} {% end %}
+      AND ts >= {{ DateTime64(from_ts, '2000-01-01 00:00:00.000') }}
+      AND ts < {{ DateTime64(to_ts, '2100-01-01 00:00:00.000') }}
+    GROUP BY bucket
+    ORDER BY bucket
+
+TYPE ENDPOINT

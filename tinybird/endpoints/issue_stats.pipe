@@ -1,0 +1,24 @@
+DESCRIPTION >
+    Event and user counts per issue fingerprint in a time range. org_id is pinned by the
+    caller's JWT (fixed_params), so a tenant can never read another org.
+
+NODE issue_stats_node
+SQL >
+    %
+    SELECT
+        fingerprint,
+        sum(count) AS events,
+        uniqExact(user_id) AS users,
+        min(ts) AS first_seen,
+        max(ts) AS last_seen
+    FROM events_v1
+    WHERE org_id = {{ String(org_id, required=True) }}
+      {% if defined(project_id) %} AND project_id = {{ String(project_id) }} {% end %}
+      {% if defined(fingerprints) %} AND fingerprint IN {{ Array(fingerprints, 'String') }} {% end %}
+      AND ts >= {{ DateTime64(from_ts, '2000-01-01 00:00:00.000') }}
+      AND ts < {{ DateTime64(to_ts, '2100-01-01 00:00:00.000') }}
+    GROUP BY fingerprint
+    ORDER BY events DESC
+    LIMIT {{ Int32(limit, 500) }}
+
+TYPE ENDPOINT

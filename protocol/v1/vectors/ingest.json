@@ -1,0 +1,94 @@
+{
+  "description": "Golden vectors for POST /api/{projectId}/events. Every SDK must produce envelopes the ingest service accepts, and the ingest service must answer each vector exactly as `expect` says. The test project is p_test, its key nz_pub_test.",
+  "vectors": [
+    {
+      "name": "minimal error",
+      "envelope": {
+        "v": 1, "sdk": { "name": "nazar.test", "version": "1.0.0" }, "sentAt": "2026-12-20T10:00:00Z",
+        "items": [
+          { "type": "error", "id": "0b6f7a52-3a0e-4d39-9b2f-1c1d2e3f4a5b", "ts": "2026-12-20T09:59:58Z", "level": "error",
+            "exception": { "type": "TypeError", "value": "Cannot read property 'items' of undefined" } }
+        ]
+      },
+      "expect": { "status": 202, "accepted": 1, "dropped": [] }
+    },
+    {
+      "name": "react native fatal with frames, release and breadcrumbs",
+      "envelope": {
+        "v": 1, "sdk": { "name": "nazar.react-native", "version": "1.0.0" }, "sentAt": "2026-12-20T10:00:00Z",
+        "items": [
+          { "type": "error", "id": "1c7e8b63-4b1f-4e4a-8c3d-2d2e3f4a5b6c", "ts": "2026-12-20T09:59:58.120Z", "level": "fatal", "handled": false,
+            "exception": { "type": "TypeError", "value": "Cannot read property 'items' of undefined",
+              "frames": [
+                { "fn": "onPlaceOrder", "file": "app:///index.android.bundle", "line": 1, "col": 483920, "inApp": true },
+                { "fn": "handlePress", "file": "app:///index.android.bundle", "line": 1, "col": 120044, "inApp": true },
+                { "fn": "invokeGuardedCallback", "file": "app:///index.android.bundle", "line": 1, "col": 9021 }
+              ] },
+            "platform": "react-native", "environment": "production",
+            "release": { "version": "1.4.2", "build": "57", "bundle": "0193", "channel": "production" },
+            "device": { "os": "android", "osv": "14", "model": "SM-A146B", "net": "4g", "lowData": true },
+            "user": { "id": "u_48213" }, "screen": "Checkout", "tags": { "orderId": "ord_9f21" },
+            "breadcrumbs": [
+              { "t": "2026-12-20T09:59:50Z", "k": "nav", "m": "Cart -> Checkout" },
+              { "t": "2026-12-20T09:59:57Z", "k": "tap", "m": "Place order" }
+            ] }
+        ]
+      },
+      "expect": { "status": 202, "accepted": 1, "dropped": [] }
+    },
+    {
+      "name": "message item",
+      "envelope": {
+        "v": 1, "sdk": { "name": "nazar.web", "version": "1.0.0" }, "sentAt": "2026-12-20T10:00:00Z",
+        "items": [
+          { "type": "message", "id": "2d8f9c74-5c2a-4f5b-9d4e-3e3f4a5b6c7d", "ts": "2026-12-20T09:59:58Z", "level": "warning", "message": "Payment polling gave up after 12 tries" }
+        ]
+      },
+      "expect": { "status": 202, "accepted": 1, "dropped": [] }
+    },
+    {
+      "name": "one bad item is dropped, the rest accepted",
+      "envelope": {
+        "v": 1, "sdk": { "name": "nazar.test", "version": "1.0.0" }, "sentAt": "2026-12-20T10:00:00Z",
+        "items": [
+          { "type": "error", "id": "3e9a0d85-6d3b-4a6c-8e5f-4f4a5b6c7d8e", "ts": "2026-12-20T09:59:58Z", "level": "error", "exception": { "type": "Error", "value": "ok" } },
+          { "type": "error", "id": "4f0b1e96-7e4c-4b7d-9f6a-5a5b6c7d8e9f", "ts": "2026-12-20T09:59:58Z", "level": "error" },
+          { "type": "error", "id": "not-a-uuid", "ts": "2026-12-20T09:59:58Z", "level": "error", "exception": { "type": "Error" } },
+          { "type": "message", "id": "5a1c2fa7-8f5d-4c8e-8a7b-6b6c7d8e9f0a", "ts": "yesterday", "level": "info", "message": "x" },
+          { "type": "error", "id": "6b2d3ab8-9a6e-4d9f-9b8c-7c7d8e9f0a1b", "ts": "2026-12-20T09:59:58Z", "level": "catastrophic", "exception": { "type": "Error" } }
+        ]
+      },
+      "expect": { "status": 202, "accepted": 1, "dropped": [
+        { "i": 1, "reason": "missing:exception" },
+        { "i": 2, "reason": "invalid:id" },
+        { "i": 3, "reason": "invalid:ts" },
+        { "i": 4, "reason": "invalid:level" }
+      ] }
+    },
+    {
+      "name": "unknown field in an item is dropped (strict schema)",
+      "envelope": {
+        "v": 1, "sdk": { "name": "nazar.test", "version": "1.0.0" }, "sentAt": "2026-12-20T10:00:00Z",
+        "items": [
+          { "type": "error", "id": "7c3e4bc9-0b7f-4eaa-8c9d-8d8e9f0a1b2c", "ts": "2026-12-20T09:59:58Z", "level": "error", "exception": { "type": "Error" }, "password": "hunter2" }
+        ]
+      },
+      "expect": { "status": 202, "accepted": 0, "dropped": [ { "i": 0, "reason": "unknown:password" } ] }
+    },
+    {
+      "name": "wrong protocol version",
+      "envelope": { "v": 2, "sdk": { "name": "nazar.test", "version": "9.0.0" }, "sentAt": "2026-12-20T10:00:00Z", "items": [] },
+      "expect": { "status": 400, "error": "invalid:v" }
+    },
+    {
+      "name": "empty batch",
+      "envelope": { "v": 1, "sdk": { "name": "nazar.test", "version": "1.0.0" }, "sentAt": "2026-12-20T10:00:00Z", "items": [] },
+      "expect": { "status": 400, "error": "invalid:items" }
+    },
+    {
+      "name": "missing sdk",
+      "envelope": { "v": 1, "sentAt": "2026-12-20T10:00:00Z", "items": [ { "type": "message", "id": "8d4f5cda-1c8a-4fbb-9dae-9e9f0a1b2c3d", "ts": "2026-12-20T09:59:58Z", "level": "info", "message": "x" } ] },
+      "expect": { "status": 400, "error": "missing:sdk" }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+DESCRIPTION >
+    Latest events of one issue (or one event by id), with the full scrubbed payload.
+
+NODE issue_events_node
+SQL >
+    %
+    SELECT event_id, fingerprint, project_id, ts, received_at, level, platform, release, bundle,
+           user_id, screen, payload
+    FROM events_v1
+    WHERE org_id = {{ String(org_id, required=True) }}
+      {% if defined(project_id) %} AND project_id = {{ String(project_id) }} {% end %}
+      {% if defined(fingerprint) %} AND fingerprint = {{ String(fingerprint) }} {% end %}
+      {% if defined(event_id) %} AND event_id = {{ String(event_id) }} {% end %}
+      {% if defined(user_id) %} AND user_id = {{ String(user_id) }} {% end %}
+    ORDER BY ts DESC
+    LIMIT {{ Int32(limit, 20) }}
+    OFFSET {{ Int32(offset, 0) }}
+
+TYPE ENDPOINT
