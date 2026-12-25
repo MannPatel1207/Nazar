@@ -21,6 +21,8 @@ export interface Schema {
 export const SUPPORTED_KEYWORDS = new Set(['type', 'description', 'properties', 'required', 'additionalProperties', 'enum', 'pattern', 'minLength', 'maxLength', 'minimum', 'maximum', 'default']);
 
 const regexCache = new Map<string, RegExp>();
+// Patterns come only from this server's own tool definitions (tools.ts), never from callers.
+// nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
 const re = (p: string) => { let r = regexCache.get(p); if (!r) { r = new RegExp(p, 'u'); regexCache.set(p, r); } return r; };
 const typeOf = (v: unknown) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v);
 

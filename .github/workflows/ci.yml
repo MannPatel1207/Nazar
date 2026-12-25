@@ -1,7 +1,7 @@
 # CI with security gates (implementation plan, P0). Everything here is free on GitHub Actions.
 # Deploys are done by Vercel's Git integration: push to pre-prod -> dev, push to prod -> production.
 # Protect `prod` so it only changes through a pull request with this workflow green.
-# TODO before the repo goes live: pin every action to a full commit SHA.
+# Every action is pinned to a full commit SHA (tags can be repointed); the comment gives the version.
 name: ci
 on:
   push:
@@ -15,8 +15,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Install (root, shared packages, SDKs, web)
@@ -37,11 +37,11 @@ jobs:
   secrets:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: TruffleHog (blocks on any verified or unverified secret)
-        uses: trufflesecurity/trufflehog@v3
+        uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
         with:
           extra_args: --results=verified,unknown --fail
 
@@ -50,16 +50,17 @@ jobs:
     container:
       image: semgrep/semgrep
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Semgrep (OWASP Top 10, secrets, TypeScript rules)
-        run: semgrep scan --config p/default --config p/owasp-top-ten --config p/typescript --error --metrics=off
+        # protocol/v1/vectors holds fake tokens on purpose: they test that the scrubber removes them.
+        run: semgrep scan --config p/default --config p/owasp-top-ten --config p/typescript --error --metrics=off --exclude protocol/v1/vectors
 
   deps-and-config:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Trivy (dependency CVEs, secrets, IaC misconfig)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scanners: vuln,secret,misconfig
