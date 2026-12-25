@@ -1,0 +1,32 @@
+# Uptime checks every 10 minutes. Vercel's free plan runs its own cron only once a day, so GitHub
+# calls the app's uptime endpoint instead. Free for this repo.
+# Repo secrets (Settings -> Secrets and variables -> Actions):
+#   NAZAR_PROD_URL, NAZAR_PROD_CRON_SECRET       e.g. https://nazar.vercel.app and its CRON_SECRET
+#   NAZAR_DEV_URL,  NAZAR_DEV_CRON_SECRET        the pre-prod deployment and its CRON_SECRET
+# An environment whose secrets are missing is skipped.
+name: uptime
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [prod, dev]
+    steps:
+      - name: Call /api/cron/uptime
+        env:
+          URL: ${{ matrix.env == 'prod' && secrets.NAZAR_PROD_URL || secrets.NAZAR_DEV_URL }}
+          SECRET: ${{ matrix.env == 'prod' && secrets.NAZAR_PROD_CRON_SECRET || secrets.NAZAR_DEV_CRON_SECRET }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$SECRET" ]; then echo "secrets for ${{ matrix.env }} not set; skipping"; exit 0; fi
+          code=$(curl -sS -o body.json -w '%{http_code}' --max-time 90 -H "Authorization: Bearer $SECRET" "$URL/api/cron/uptime")
+          cat body.json; echo
+          test "$code" = "200"

@@ -12,7 +12,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: S
   const want = sp1((await searchParams).project);
   const project = projects.find((p) => p.id === want) ?? null;
   const key = project ? (await d.state.listKeys(ctx.orgId, project.id)).find((k) => k.active) ?? null : null;
-  const ingest = d.local ? appUrl() : env.ingestUrl || 'https://in.ingest.nazar.dev';
+  const ingest = d.inline ? appUrl() : env.ingestUrl || 'https://in.ingest.nazar.dev';
   return (
     <Onboarding isAdmin={ctx.isAdmin} ingestUrl={ingest} local={d.mode === 'local'}
       projects={projects.map((p) => ({ id: p.id, name: p.name, platform: p.platform }))}

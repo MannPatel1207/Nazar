@@ -1,4 +1,6 @@
 # CI with security gates (implementation plan, P0). Everything here is free on GitHub Actions.
+# Deploys are done by Vercel's Git integration: push to pre-prod -> dev, push to prod -> production.
+# Protect `prod` so it only changes through a pull request with this workflow green.
 # TODO before the repo goes live: pin every action to a full commit SHA.
 name: ci
 on:
@@ -17,8 +19,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm test
-      - run: npx -y -p typescript@5 tsc -p .
+      - name: Install (root, shared packages, SDKs, web)
+        run: npm ci && npm run setup
+      - name: Core tests (shared, stores, ingest, jobs, AI, symbolicate, MCP, CLI)
+        run: npm test
+      - name: Type check (core)
+        run: npx tsc -p .
+      - name: SDK tests
+        run: npm run test:sdk
+      - name: Web type check
+        run: npm --prefix apps/web run typecheck
+      - name: Web tests
+        run: npm --prefix apps/web test
+      - name: Web production build (local mode, no secrets needed)
+        run: npm --prefix apps/web run build
 
   secrets:
     runs-on: ubuntu-latest

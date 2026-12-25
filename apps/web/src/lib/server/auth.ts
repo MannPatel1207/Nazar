@@ -5,7 +5,7 @@
 import { betterAuth } from 'better-auth';
 import { emailOTP, organization } from 'better-auth/plugins';
 import { PostgresDialect } from 'kysely';
-import { appUrl, authSecret, env, isLocalMode, required } from './env.ts';
+import { appDatabaseUrl, appUrl, authSecret, env, isLocalMode, required } from './env.ts';
 import { getDeps, type PgliteDb } from './deps.ts';
 import { log } from './log.ts';
 
@@ -49,7 +49,7 @@ async function makeAuth() {
     database = { dialect: new PostgresDialect({ pool: pglitePool(d.local!.db) as never }), type: 'postgres', transaction: false };
   } else {
     const { Pool } = await import('@neondatabase/serverless');
-    database = new Pool({ connectionString: process.env.AUTH_DATABASE_URL ?? required('DATABASE_URL') });
+    database = new Pool({ connectionString: process.env.AUTH_DATABASE_URL ?? appDatabaseUrl() });
   }
 
   const socialProviders: Record<string, { clientId: string; clientSecret: string }> = {};
@@ -91,6 +91,12 @@ async function makeAuth() {
             return;
           }
           if (type !== 'sign-in' && type !== 'email-verification') return;
+          // Before email is set up: with AUTH_LOG_CODES=1 the code goes to the server log, which only
+          // people with access to the hosting project can read. Never on when RESEND_API_KEY is set.
+          if (!env.resendApiKey && process.env.AUTH_LOG_CODES === '1') {
+            console.log(`[nazar] sign-in code for ${email}: ${otp} (AUTH_LOG_CODES=1; set RESEND_API_KEY to email codes instead)`);
+            return;
+          }
           await sendEmail(email, 'Your Nazar sign-in code', `Your Nazar sign-in code is ${otp}. It expires in 10 minutes.\nIf you did not ask for it, ignore this email.`);
         }
       }),

@@ -37,14 +37,14 @@ export async function sendTestEvent(ctx: OrgContext, projectId: string): Promise
   const key = (await d.state.listKeys(ctx.orgId, projectId)).find((k) => k.active);
   if (!key) throw new HttpError(409, 'no_active_key', 'This project has no active ingest key.');
 
-  const base = d.local ? appUrl() : env.ingestUrl;
+  const base = d.inline ? appUrl() : env.ingestUrl;
   if (!base) throw new HttpError(503, 'ingest_not_configured', 'INGEST_URL is not set.');
   const req = new Request(`${base}/api/${encodeURIComponent(projectId)}/events`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-key': key.publicKey, ...(key.allowedBundleIds[0] ? { 'x-app-bundle': key.allowedBundleIds[0] } : {}) },
     body: JSON.stringify(testEnvelope(project.platform))
   });
-  const res = d.local ? await d.local.ingest(req) : await fetch(req, { signal: AbortSignal.timeout(10_000) });
+  const res = d.inline ? await d.inline.ingest(req) : await fetch(req, { signal: AbortSignal.timeout(10_000) });
   const body = await res.json().catch(() => null);
   await d.state.audit(ctx.orgId, ctx.userId, 'project.test_event', projectId, { status: res.status });
   return { status: res.status, body };

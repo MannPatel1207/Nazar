@@ -2,8 +2,10 @@ import type { Row, Sql, Stmt } from './pg-state.ts';
 
 // Neon over HTTP: one non-interactive transaction per call; nothing stays connected, so it
 // works in Cloudflare Workers and Vercel functions and lets the free database sleep.
-export async function neonSql(databaseUrl: string): Promise<Sql> {
-  const { neon } = await import('@neondatabase/serverless');
+// Pass the driver module when this package's own node_modules is not installed (e.g. on Vercel,
+// where only apps/web is): neonSql(url, await import('@neondatabase/serverless')).
+export async function neonSql(databaseUrl: string, driver?: { neon: typeof import('@neondatabase/serverless').neon }): Promise<Sql> {
+  const { neon } = driver ?? await import('@neondatabase/serverless');
   const sql = neon(databaseUrl);
   return {
     async run(orgId: string | null, stmts: Stmt[]): Promise<Row[][]> {

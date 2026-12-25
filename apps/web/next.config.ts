@@ -18,15 +18,9 @@ const securityHeaders = [
 const config: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
-  turbopack: {
-    root: repoRoot,
-    // Repo packages (packages/ai, packages/symbolicate, packages/stores) declare these deps in their
-    // own package.json, but only apps/web is installed on Vercel: resolve them from here.
-    resolveAlias: {
-      '@anthropic-ai/sdk': './apps/web/node_modules/@anthropic-ai/sdk',
-      'source-map-js': './apps/web/node_modules/source-map-js'
-    }
-  },
+  // Repo packages (packages/stores, packages/ai, packages/symbolicate) resolve their own npm deps from
+  // their own node_modules; vercel.json's installCommand installs them next to apps/web.
+  turbopack: { root: repoRoot },
   outputFileTracingRoot: repoRoot,
   // PGlite loads WASM and data files from its package folder; Neon's driver is fine either way.
   serverExternalPackages: ['@electric-sql/pglite', '@neondatabase/serverless'],

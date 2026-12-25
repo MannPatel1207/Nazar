@@ -194,12 +194,62 @@ begin raise exception 'audit_log is append-only'; end $$;
 drop trigger if exists audit_log_no_change on audit_log;
 create trigger audit_log_no_change before update or delete on audit_log for each row execute function audit_log_immutable();
 
+-- ---- Event storage in Postgres ("Vercel + Neon" mode, ADR 0006) ----
+-- Used when Tinybird is not configured. Same columns as tinybird/datasources/events_v1.
+create table if not exists events (
+  id             bigint generated always as identity primary key,
+  org_id         text not null,
+  project_id     text not null,
+  event_id       text not null,
+  fingerprint    text not null,
+  fp_method      text not null default '',
+  type           text not null default '',
+  level          text not null default 'error',
+  ts             timestamptz not null,
+  received_at    timestamptz not null default now(),
+  platform       text not null default '',
+  environment    text not null default '',
+  release        text not null default '',
+  bundle         text not null default '',
+  exception_type text not null default '',
+  message        text not null default '',
+  user_id        text not null default '',
+  screen         text not null default '',
+  count          integer not null default 1,
+  retention_days integer not null default 30,
+  payload        jsonb not null default '{}'
+);
+create index if not exists events_org_fp_ts on events (org_id, fingerprint, ts desc);
+create index if not exists events_org_ts on events (org_id, ts desc);
+create index if not exists events_org_event on events (org_id, event_id);
+
+create table if not exists uptime_checks (
+  id         bigint generated always as identity primary key,
+  org_id     text not null,
+  monitor_id text not null,
+  ts         timestamptz not null,
+  ok         smallint not null,
+  status     integer not null default 0,
+  ms         integer not null default 0
+);
+create index if not exists uptime_checks_org_ts on uptime_checks (org_id, ts desc);
+
+-- Uploaded files (source maps) when R2 is not configured. Keys are server-generated and
+-- start with the org id; only the server reads or writes this table.
+create table if not exists blobs (
+  key          text primary key,
+  content_type text not null default 'application/octet-stream',
+  data         bytea not null,
+  created_at   timestamptz not null default now()
+);
+
 -- Row-level security for every org-scoped table.
 do $$
 declare t text;
 begin
   foreach t in array array['org_settings','projects','project_keys','issues','issue_comments','releases','debug_files',
-                           'alert_channels','alert_rules','api_tokens','mcp_connections','ai_traces','uptime_monitors','audit_log']
+                           'alert_channels','alert_rules','api_tokens','mcp_connections','ai_traces','uptime_monitors','audit_log',
+                           'events','uptime_checks']
   loop
     execute format('alter table %I enable row level security', t);
     execute format('drop policy if exists tenant on %I', t);
@@ -231,9 +281,22 @@ language sql security definer set search_path = public stable as $$
   select * from uptime_monitors where enabled
 $$;
 
+-- Daily retention purge across all orgs (cron runs before any org is known).
+create or replace function purge_expired_events()
+returns table (events_deleted bigint, checks_deleted bigint)
+language plpgsql security definer set search_path = public as $$
+declare e bigint; c bigint;
+begin
+  delete from events where ts < now() - make_interval(days => retention_days);
+  get diagnostics e = row_count;
+  delete from uptime_checks where ts < now() - interval '90 days';
+  get diagnostics c = row_count;
+  return query select e, c;
+end $$;
+
 -- App role (create once by hand with a password; RLS applies to it, not to the owner):
 --   create role nazar_app login password '...';
 --   grant usage on schema public to nazar_app;
 --   grant select, insert, update, delete on all tables in schema public to nazar_app;
 --   revoke update, delete on audit_log from nazar_app;
---   grant execute on function lookup_project_key(text), lookup_api_token(text), list_enabled_uptime_monitors() to nazar_app;
+--   grant execute on function lookup_project_key(text), lookup_api_token(text), list_enabled_uptime_monitors(), purge_expired_events() to nazar_app;

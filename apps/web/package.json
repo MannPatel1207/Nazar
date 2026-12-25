@@ -12,7 +12,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "seed": "tsx scripts/seed.ts",
-    "auth:migrate": "tsx scripts/auth-migrate.ts"
+    "auth:migrate": "tsx scripts/auth-migrate.ts",
+    "db:migrate": "tsx scripts/db-migrate.ts",
+    "vercel-build": "npm run db:migrate && next build"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",

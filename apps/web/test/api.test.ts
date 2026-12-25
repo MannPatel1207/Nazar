@@ -16,6 +16,9 @@ const internalKey = await import('../src/app/api/internal/key/route.ts');
 const internalTriage = await import('../src/app/api/internal/triage/route.ts');
 const ingest = await import('../src/app/api/[projectId]/events/route.ts');
 const ask = await import('../src/app/api/ask/route.ts');
+const cronUptime = await import('../src/app/api/cron/uptime/route.ts');
+const cronDaily = await import('../src/app/api/cron/daily/route.ts');
+const health = await import('../src/app/api/health/route.ts');
 const { getDeps } = await import('../src/lib/server/deps.ts');
 const { getAuth } = await import('../src/lib/server/auth.ts');
 
@@ -84,9 +87,15 @@ describe('local ingest route, end to end', () => {
     expect((await sendEvent(projA.id, 'nz_pub_doesnotexist000')).status).toBe(401);
     expect((await sendEvent(projA.id, projB.key)).status).toBe(403);
   });
-  it('returns 404 in production mode (ingest runs on Cloudflare)', async () => {
+  it('returns 404 in production when a Cloudflare ingest Worker is configured (INGEST_URL)', async () => {
     process.env.DATABASE_URL = 'postgres://unused';
-    try { expect((await sendEvent(projA.id, projA.key)).status).toBe(404); } finally { delete process.env.DATABASE_URL; }
+    process.env.INGEST_URL = 'https://in.ingest.example';
+    try { expect((await sendEvent(projA.id, projA.key)).status).toBe(404); } finally { delete process.env.DATABASE_URL; delete process.env.INGEST_URL; }
+  });
+  it('is served here in production without INGEST_URL ("Vercel + Neon" mode)', async () => {
+    const { ingestHere } = await import('../src/lib/server/env.ts');
+    process.env.DATABASE_URL = 'postgres://unused';
+    try { expect(ingestHere()).toBe(true); } finally { delete process.env.DATABASE_URL; }
   });
 });
 
@@ -219,6 +228,58 @@ describe('internal endpoints', () => {
     const r = await call(internalKey, `Bearer ${INTERNAL}`, { publicKey: projA.key });
     expect(r.status).toBe(200);
     expect((await body(r)).projectId).toBe(projA.id);
+  });
+});
+
+describe('cron endpoints', () => {
+  const CRON = 'test-cron-secret-0123456789';
+  const get = (mod: { GET: (r: Request) => Promise<Response> }, auth: string | null) =>
+    mod.GET(new Request(`${BASE}/api/cron/x`, { headers: auth ? { authorization: auth } : {} }));
+
+  it('reject a missing, wrong or unset secret', async () => {
+    delete process.env.CRON_SECRET;
+    expect((await get(cronUptime, `Bearer ${CRON}`)).status).toBe(401);
+    process.env.CRON_SECRET = 'short';
+    expect((await get(cronUptime, 'Bearer short')).status).toBe(401);
+    process.env.CRON_SECRET = CRON;
+    expect((await get(cronUptime, null)).status).toBe(401);
+    expect((await get(cronDaily, 'Bearer wrong')).status).toBe(401);
+  });
+  it('run with the right secret', async () => {
+    process.env.CRON_SECRET = CRON;
+    const r = await get(cronDaily, `Bearer ${CRON}`);
+    expect(r.status).toBe(200);
+    const b = await body(r);
+    expect(b.ok).toBe(true);
+    expect(b.uptime.checked).toBeGreaterThanOrEqual(0);
+    delete process.env.CRON_SECRET;
+  });
+});
+
+describe('production database role', () => {
+  it('connects as nazar_app, never as the owner from DATABASE_URL', async () => {
+    const { appDatabaseUrl } = await import('../src/lib/server/env.ts');
+    process.env.DATABASE_URL = 'postgresql://neondb_owner:ownerpw@ep-x-pooler.ap-south-1.aws.neon.tech/neondb?sslmode=require';
+    try {
+      delete process.env.NAZAR_APP_DB_PASSWORD;
+      expect(() => appDatabaseUrl()).toThrow(/NAZAR_APP_DB_PASSWORD/);
+      process.env.NAZAR_APP_DB_PASSWORD = 'app_pw_0123456789abcdefghij';
+      const u = new URL(appDatabaseUrl());
+      expect(u.username).toBe('nazar_app');
+      expect(u.password).toBe('app_pw_0123456789abcdefghij');
+      expect(u.host).toBe('ep-x-pooler.ap-south-1.aws.neon.tech');
+      expect(u.searchParams.get('sslmode')).toBe('require');
+    } finally {
+      delete process.env.DATABASE_URL;
+      delete process.env.NAZAR_APP_DB_PASSWORD;
+    }
+  });
+});
+
+describe('health', () => {
+  it('reports the configured backends without touching the database', async () => {
+    const b = await body(health.GET());
+    expect(b).toMatchObject({ ok: true, mode: 'local', events: 'memory', files: 'files', ingest: 'here' });
   });
 });
 

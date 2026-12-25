@@ -3,9 +3,30 @@ import path from 'node:path';
 import { randomBytes } from 'node:crypto';
 
 // Two modes:
-//   production: DATABASE_URL is set. Neon + Tinybird + R2; ingest runs on Cloudflare.
+//   production: DATABASE_URL is set. Neon for state; events in Tinybird if configured, else Postgres;
+//               files in R2 if configured, else Postgres; ingest on Cloudflare if INGEST_URL is set,
+//               else served by this app ("Vercel + Neon" launch mode, ADR 0006).
 //   local:      no DATABASE_URL. PGlite + in-memory events + files under .data/, ingest served here.
 export const isLocalMode = (): boolean => !process.env.DATABASE_URL;
+
+// Production backends. Each optional service falls back to Postgres (ADR 0006: "Vercel + Neon" mode).
+export const useTinybird = (): boolean => Boolean(process.env.TINYBIRD_WORKSPACE_ID && process.env.TINYBIRD_ADMIN_TOKEN);
+export const useR2 = (): boolean => Boolean(process.env.R2_ACCOUNT_ID);
+// Events are received by this app unless a separate ingest service (Cloudflare Worker) is configured.
+export const ingestHere = (): boolean => isLocalMode() || !process.env.INGEST_URL;
+
+// The app connects as the restricted nazar_app role so row-level security applies (the owner role
+// bypasses it). Neon's integration provides the owner URL as DATABASE_URL; we swap the credentials.
+export function appDatabaseUrl(): string {
+  if (process.env.APP_DATABASE_URL) return process.env.APP_DATABASE_URL;
+  const owner = required('DATABASE_URL');
+  const pw = process.env.NAZAR_APP_DB_PASSWORD;
+  if (!pw) throw new Error('NAZAR_APP_DB_PASSWORD is not set (the app must not run as the database owner)');
+  const u = new URL(owner);
+  u.username = 'nazar_app';
+  u.password = pw;
+  return u.toString();
+}
 
 export function repoRoot(): string {
   return process.env.NAZAR_REPO_ROOT ?? path.resolve(process.cwd(), '../..');

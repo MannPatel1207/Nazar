@@ -16,7 +16,7 @@ export async function freshStore() {
     grant usage on schema public to nazar_app;
     grant select, insert, update, delete on all tables in schema public to nazar_app;
     revoke update, delete on audit_log from nazar_app;
-    grant execute on function lookup_project_key(text), lookup_api_token(text), list_enabled_uptime_monitors() to nazar_app;
+    grant execute on function lookup_project_key(text), lookup_api_token(text), list_enabled_uptime_monitors(), purge_expired_events() to nazar_app;
   `);
   return { db, store: new PgStateStore(pgliteSql(db, 'nazar_app')) };
 }

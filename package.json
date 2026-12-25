@@ -6,7 +6,7 @@
     "node": ">=22.6"
   },
   "scripts": {
-    "setup": "npm --prefix packages/stores install && npm --prefix packages/ai install && npm --prefix packages/symbolicate install && npm --prefix services/mcp-server install && npm --prefix sdk install && npm --prefix apps/web install",
+    "setup": "npm --prefix packages/stores ci && npm --prefix packages/ai ci && npm --prefix packages/symbolicate ci && npm --prefix services/mcp-server ci && npm --prefix sdk ci && npm --prefix apps/web ci",
     "test": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test \"packages/*/test/*.test.ts\" \"services/*/test/*.test.ts\" \"tools/cli/test/*.test.mjs\"",
     "test:sdk": "npm --prefix sdk test",
     "test:web": "npm --prefix apps/web test"
