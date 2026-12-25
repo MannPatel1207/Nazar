@@ -15,15 +15,23 @@ export const useR2 = (): boolean => Boolean(process.env.R2_ACCOUNT_ID);
 // Events are received by this app unless a separate ingest service (Cloudflare Worker) is configured.
 export const ingestHere = (): boolean => isLocalMode() || !process.env.INGEST_URL;
 
-// The app connects as the restricted nazar_app role so row-level security applies (the owner role
-// bypasses it). Neon's integration provides the owner URL as DATABASE_URL; we swap the credentials.
+// The app connects as a restricted role so row-level security applies (the owner role bypasses
+// it). DATABASE_URL is the owner URL; we swap in the app role's credentials.
+// Roles are shared by every database of a Neon project, so each environment needs its own role
+// name (NAZAR_APP_DB_ROLE, e.g. nazar_app_prod / nazar_app_dev), or their passwords would clash.
+export function appDbRole(): string {
+  const role = (process.env.NAZAR_APP_DB_ROLE || 'nazar_app').trim();
+  if (!/^[a-z_][a-z0-9_]{0,62}$/.test(role)) throw new Error('NAZAR_APP_DB_ROLE must be a lowercase identifier');
+  return role;
+}
+
 export function appDatabaseUrl(): string {
   if (process.env.APP_DATABASE_URL) return process.env.APP_DATABASE_URL;
   const owner = required('DATABASE_URL');
   const pw = process.env.NAZAR_APP_DB_PASSWORD;
   if (!pw) throw new Error('NAZAR_APP_DB_PASSWORD is not set (the app must not run as the database owner)');
   const u = new URL(owner);
-  u.username = 'nazar_app';
+  u.username = appDbRole();
   u.password = pw;
   return u.toString();
 }

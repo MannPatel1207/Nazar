@@ -4,8 +4,11 @@ Two environments, one Vercel project (root directory `apps/web`), deployed by Ve
 
 | Environment | Git branch | Vercel environment | Database |
 |---|---|---|---|
-| dev | `pre-prod` | Preview (branch `pre-prod`) | Neon database #1 |
-| prod | `prod` | Production | Neon database #2 |
+| dev | `pre-prod` | Preview (branch `pre-prod`), https://nazar-app-dev.vercel.app | Neon `nazar_dev` |
+| prod | `prod` | Production, https://nazar-beryl.vercel.app | Neon `nazar_prod` |
+
+Both databases live in one Neon project in Singapore (`ap-southeast-1`); functions run in `sin1` next to it.
+Vercel deployment protection stays on for per-deployment URLs; the two domains above are exempt so apps can send events.
 
 Flow: push or merge to `pre-prod` → dev deploys. Open a pull request `pre-prod` → `prod`; CI must
 pass; merge → production deploys. Every build runs `npm run db:migrate` (schema, `nazar_app` role,
@@ -16,7 +19,8 @@ auth tables, grants) before `next build`, so migrations ship with the code.
 | Name | Value |
 |---|---|
 | `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | From Neon's Vercel integration (owner role; used by the migration only) |
-| `NAZAR_APP_DB_PASSWORD` | Random, 32+ chars `[A-Za-z0-9_-]`. The app connects as `nazar_app` with it |
+| `NAZAR_APP_DB_ROLE` | The app's database role, different per environment (`nazar_app_prod`, `nazar_app_dev`): roles are shared by all databases of a Neon project |
+| `NAZAR_APP_DB_PASSWORD` | Random, 32+ chars `[A-Za-z0-9_-]`. The app connects as `NAZAR_APP_DB_ROLE` with it; the build sets it on the role |
 | `BETTER_AUTH_SECRET` | Random, 32+ bytes |
 | `ENC_KEY` | 32 random bytes, base64 (encrypts alert/MCP secrets; never change it after data exists) |
 | `APP_URL` | The environment's public URL |

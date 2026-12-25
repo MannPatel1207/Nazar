@@ -4,7 +4,7 @@
   "installCommand": "npm ci && npm ci --prefix ../../packages/stores && npm ci --prefix ../../packages/ai && npm ci --prefix ../../packages/symbolicate",
   "buildCommand": "npm run vercel-build",
   "regions": [
-    "bom1"
+    "sin1"
   ],
   "crons": [
     {

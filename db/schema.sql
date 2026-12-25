@@ -294,6 +294,9 @@ begin
   return query select e, c;
 end $$;
 
+-- SECURITY DEFINER functions: callable only by roles granted below (not PUBLIC, the default).
+revoke execute on function lookup_project_key(text), lookup_api_token(text), list_enabled_uptime_monitors(), purge_expired_events() from public;
+
 -- App role (create once by hand with a password; RLS applies to it, not to the owner):
 --   create role nazar_app login password '...';
 --   grant usage on schema public to nazar_app;

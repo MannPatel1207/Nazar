@@ -269,9 +269,14 @@ describe('production database role', () => {
       expect(u.password).toBe('app_pw_0123456789abcdefghij');
       expect(u.host).toBe('ep-x-pooler.ap-south-1.aws.neon.tech');
       expect(u.searchParams.get('sslmode')).toBe('require');
+      process.env.NAZAR_APP_DB_ROLE = 'nazar_app_dev';
+      expect(new URL(appDatabaseUrl()).username).toBe('nazar_app_dev');
+      process.env.NAZAR_APP_DB_ROLE = 'bad role; drop';
+      expect(() => appDatabaseUrl()).toThrow(/NAZAR_APP_DB_ROLE/);
     } finally {
       delete process.env.DATABASE_URL;
       delete process.env.NAZAR_APP_DB_PASSWORD;
+      delete process.env.NAZAR_APP_DB_ROLE;
     }
   });
 });
