@@ -43,7 +43,7 @@ jobs:
       - name: TruffleHog (blocks on any verified or unverified secret)
         uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
         with:
-          extra_args: --results=verified,unknown --fail
+          extra_args: --results=verified,unknown   # the action adds --fail itself
 
   sast:
     runs-on: ubuntu-latest
