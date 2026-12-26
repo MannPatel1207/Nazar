@@ -25,8 +25,10 @@ auth tables, grants) before `next build`, so migrations ship with the code.
 | `ENC_KEY` | 32 random bytes, base64 (encrypts alert/MCP secrets; never change it after data exists) |
 | `APP_URL` | The environment's public URL |
 | `CRON_SECRET` | Random, 16+ chars (Vercel Cron and the uptime workflow send it) |
-| `AUTH_LOG_CODES` | `1` only until email works: sign-in codes go to the Vercel function log |
-| `RESEND_API_KEY`, `EMAIL_FROM` | To email sign-in codes and alerts (Resend free plan) |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Email for sign-in codes, invites and alerts from any mailbox. Gmail: `smtp.gmail.com`, `465`, the address, and a 16-character app password (needs 2-step verification). About 500 mails a day |
+| `EMAIL_FROM` | Optional sender, e.g. `Nazar <team@example.com>`. Defaults to the SMTP address |
+| `RESEND_API_KEY` | Alternative to SMTP (used when SMTP is not set) |
+| `AUTH_LOG_CODES` | `1` only until email works: sign-in codes go to the Vercel function log. Ignored once SMTP or Resend is set |
 | `GITHUB_CLIENT_ID/SECRET`, `GOOGLE_CLIENT_ID/SECRET` | Optional social sign-in |
 | `ANTHROPIC_API_KEY` | Optional: Ask Nazar and AI triage |
 

@@ -8,6 +8,7 @@ import { PostgresDialect } from 'kysely';
 import { appDatabaseUrl, appUrl, authSecret, env, isLocalMode, required } from './env.ts';
 import { getDeps, type PgliteDb } from './deps.ts';
 import { log } from './log.ts';
+import { mailConfigured, sendMail } from './mail.ts';
 
 // Kysely's PostgresDriver needs pool.connect() -> client.query(sql, params) -> {rows, rowCount, command}.
 function pglitePool(db: PgliteDb) {
@@ -30,16 +31,7 @@ export function lastOtpFor(email: string): string | undefined {
   return (globalThis as G)[OTP_KEY]?.get(email.toLowerCase());
 }
 
-async function sendEmail(to: string, subject: string, text: string): Promise<void> {
-  if (!env.resendApiKey) throw new Error('RESEND_API_KEY is not set');
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${env.resendApiKey}` },
-    body: JSON.stringify({ from: env.emailFrom, to: [to], subject, text }),
-    signal: AbortSignal.timeout(10_000)
-  });
-  if (!res.ok) throw new Error(`resend ${res.status}`);
-}
+const sendEmail = (to: string, subject: string, text: string) => sendMail({ to, subject, text });
 
 async function makeAuth() {
   const local = isLocalMode();
@@ -92,9 +84,9 @@ async function makeAuth() {
           }
           if (type !== 'sign-in' && type !== 'email-verification') return;
           // Before email is set up: with AUTH_LOG_CODES=1 the code goes to the server log, which only
-          // people with access to the hosting project can read. Never on when RESEND_API_KEY is set.
-          if (!env.resendApiKey && process.env.AUTH_LOG_CODES === '1') {
-            console.log(`[nazar] sign-in code for ${email}: ${otp} (AUTH_LOG_CODES=1; set RESEND_API_KEY to email codes instead)`);
+          // people with access to the hosting project can read. Never once SMTP or Resend is set.
+          if (!mailConfigured() && process.env.AUTH_LOG_CODES === '1') {
+            console.log(`[nazar] sign-in code for ${email}: ${otp} (AUTH_LOG_CODES=1; set SMTP_* or RESEND_API_KEY to email codes instead)`);
             return;
           }
           await sendEmail(email, 'Your Nazar sign-in code', `Your Nazar sign-in code is ${otp}. It expires in 10 minutes.\nIf you did not ask for it, ignore this email.`);

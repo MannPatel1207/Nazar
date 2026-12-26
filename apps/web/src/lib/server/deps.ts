@@ -10,6 +10,7 @@ import { handleIssueSeen } from '../../../../../services/jobs/src/index.ts';
 import type { AiDeps } from '../../../../../packages/ai/src/index.ts';
 import { appDatabaseUrl, appUrl, dataDir, encKey, env, ingestHere, isLocalMode, required, schemaSql, useR2, useTinybird } from './env.ts';
 import { log } from './log.ts';
+import { sendMail } from './mail.ts';
 
 export interface PgliteDb {
   query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<{ rows: T[]; affectedRows?: number }>;
@@ -110,7 +111,7 @@ async function createProduction(): Promise<AppDeps> {
 
 function makeInline(state: StateStore, events: EventAppender, key: string, index: IssueIndexCache): InlineRuntime {
   const jobDeps = {
-    state, encKey: key, dashboardUrl: appUrl(), log, hmacSecret: env.webhookHmacSecret, resendApiKey: env.resendApiKey || undefined, emailFrom: env.emailFrom,
+    state, encKey: key, dashboardUrl: appUrl(), log, hmacSecret: env.webhookHmacSecret, resendApiKey: env.resendApiKey || undefined, emailFrom: env.emailFrom, sendEmail: sendMail,
     index: { set: async (projectId: string, fp: string, s: IndexedStatus) => { index.set(`${projectId}:${fp}`, s); } },
     // Triage runs after the response so ingest stays fast; failures are logged only.
     onTriage: async (issue: Issue) => { background(() => runTriage(issue.orgId, issue.id), 'triage failed', issue.id); }

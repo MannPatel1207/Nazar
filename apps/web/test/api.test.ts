@@ -281,6 +281,29 @@ describe('production database role', () => {
   });
 });
 
+describe('outgoing email', () => {
+  it('picks SMTP over Resend, refuses multi-line headers, and says when nothing is configured', async () => {
+    const mail = await import('../src/lib/server/mail.ts');
+    const saved = { ...process.env };
+    try {
+      for (const k of ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'RESEND_API_KEY', 'EMAIL_FROM']) delete process.env[k];
+      expect(mail.mailConfigured()).toBe(false);
+      await expect(mail.sendMail({ to: 'a@b.example', subject: 's', text: 't' })).rejects.toThrow(/not configured/);
+      process.env.RESEND_API_KEY = 're_x';
+      expect(mail.mailConfigured()).toBe(true);
+      expect(mail.smtpConfigured()).toBe(false);
+      Object.assign(process.env, { SMTP_HOST: 'smtp.gmail.com', SMTP_USER: 'team@example.com', SMTP_PASS: 'app-password' });
+      expect(mail.smtpConfigured()).toBe(true);
+      expect(mail.mailFrom()).toBe('Nazar <team@example.com>');
+      await expect(mail.sendMail({ to: 'a@b.example', subject: 'x\r\nBcc: evil@example.com', text: 't' })).rejects.toThrow(/invalid email header/);
+      process.env.EMAIL_FROM = 'Alerts <alerts@example.com>';
+      expect(mail.mailFrom()).toBe('Alerts <alerts@example.com>');
+    } finally {
+      for (const k of ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'RESEND_API_KEY', 'EMAIL_FROM']) { if (k in saved) process.env[k] = saved[k]; else delete process.env[k]; }
+    }
+  });
+});
+
 describe('health', () => {
   it('reports the configured backends without touching the database', async () => {
     const b = await body(health.GET());

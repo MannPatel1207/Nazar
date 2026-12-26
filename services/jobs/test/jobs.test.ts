@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { freshStore } from '../../../packages/stores/test/helpers.ts';
 import { MemoryEvents, encryptSecret } from '../../../packages/stores/src/index.ts';
-import { handleIssueSeen, dispatch, runUptimeChecks, ruleMatches, issueAlert } from '../src/index.ts';
+import { handleIssueSeen, dispatch, deliver, runUptimeChecks, ruleMatches, issueAlert } from '../src/index.ts';
 import { internal } from '../src/worker.ts';
 import type { IssueSeenJob } from '../../ingest-worker/src/handler.ts';
 import type { UptimeMonitor } from '../../../packages/stores/src/index.ts';
@@ -137,4 +137,19 @@ test('internal endpoints require the shared secret and validate input', async ()
   assert.equal((await call('/internal/issue-status', { projectId: 'p', fingerprint: 'f', status: 'resolved' })).status, 200);
   assert.equal(kv.get('fp:p:f'), 'resolved');
   assert.equal((await call('/internal/nope', {})).status, 404);
+});
+
+test('email alerts use the injected sender (SMTP) instead of Resend, with a one-line subject', async () => {
+  const { store } = await freshStore();
+  const key = Buffer.alloc(32, 7).toString('base64');
+  const channel = await store.createAlertChannel('org_a', { kind: 'email', name: 'ops', configEnc: await encryptSecret(key, JSON.stringify({ to: 'ops@example.com' })) }, 'u1');
+  const sent: { to: string; subject: string; text: string }[] = [];
+  let fetched = 0;
+  await deliver(channel, { trigger: 'new_issue', orgId: 'org_a', projectId: 'p', level: 'error', title: 'Boom\r\nBcc: evil@example.com', lines: ['line 1'], url: 'https://nazar.example/issues/1' },
+    { state: store, encKey: key, sendEmail: async (m) => { sent.push(m); }, fetch: (async () => { fetched++; return new Response('{}'); }) as typeof fetch });
+  assert.equal(fetched, 0, 'Resend not called');
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, 'ops@example.com');
+  assert.ok(!/[\r\n]/.test(sent[0].subject), 'subject is one line');
+  assert.match(sent[0].subject, /^\[Nazar\] New issue: Boom Bcc/);
 });

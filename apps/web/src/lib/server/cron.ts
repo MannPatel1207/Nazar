@@ -5,6 +5,7 @@ import { errorResponse, json } from './api.ts';
 import { getDeps } from './deps.ts';
 import { appUrl, env } from './env.ts';
 import { log } from './log.ts';
+import { sendMail } from './mail.ts';
 import { safeEqual } from './security.ts';
 
 // Vercel Cron and the scheduled GitHub Action send `Authorization: Bearer $CRON_SECRET`.
@@ -18,7 +19,7 @@ export async function uptimeTick() {
   const d = await getDeps();
   return runUptimeChecks({
     state: d.state, events: d.events, encKey: d.encKey, dashboardUrl: appUrl(), log,
-    resendApiKey: env.resendApiKey || undefined, emailFrom: env.emailFrom, hmacSecret: env.webhookHmacSecret
+    resendApiKey: env.resendApiKey || undefined, emailFrom: env.emailFrom, sendEmail: sendMail, hmacSecret: env.webhookHmacSecret
   });
 }
 

@@ -20,6 +20,8 @@ export interface AlertDeps {
   fetch?: typeof fetch;
   resendApiKey?: string;
   emailFrom?: string;
+  /** Sends email another way (e.g. SMTP from the web app); used instead of Resend when given. */
+  sendEmail?: (m: { to: string; subject: string; text: string }) => Promise<void>;
   hmacSecret?: string; // signs generic webhooks
   log?: (msg: string, data?: Record<string, unknown>) => void;
 }
@@ -71,11 +73,14 @@ export async function deliver(channel: AlertChannel, msg: AlertMessage, deps: Al
       const sig = deps.hmacSecret ? await hmacHex(deps.hmacSecret, JSON.stringify(body)) : '';
       return post(cfg.url, body, sig ? { 'x-nazar-signature': `sha256=${sig}` } : {});
     }
-    case 'email':
+    case 'email': {
+      const subject = `[Nazar] ${HEADLINE[msg.trigger]}: ${msg.title}`.replace(/[\r\n]+/g, ' ').slice(0, 200);
+      if (deps.sendEmail) return deps.sendEmail({ to: cfg.to, subject, text: plain(msg) });
       if (!deps.resendApiKey) throw new Error('email not configured');
       return post('https://api.resend.com/emails', {
-        from: deps.emailFrom ?? 'Nazar <alerts@nazar.dev>', to: [cfg.to], subject: `[Nazar] ${HEADLINE[msg.trigger]}: ${msg.title}`.slice(0, 200), text: plain(msg)
+        from: deps.emailFrom ?? 'Nazar <alerts@nazar.dev>', to: [cfg.to], subject, text: plain(msg)
       }, { authorization: `Bearer ${deps.resendApiKey}` });
+    }
   }
 }
 
